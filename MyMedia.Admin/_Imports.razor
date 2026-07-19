@@ -1,0 +1,50 @@
+﻿@* ===== System / Base ===== *@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using System.Threading.Tasks
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Security.Claims
+
+@* ===== Validação ===== *@
+@using System.ComponentModel.DataAnnotations
+
+@* ===== Blazor / ASP.NET Core ===== *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.JSInterop
+
+@* ===== ASP.NET Core / Infra ===== *@
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Http
+@using Microsoft.EntityFrameworkCore
+
+@* ===== Projeto - Core ===== *@
+@using MyMedia.Admin
+@using MyMedia.Admin.Data
+@using MyMedia.Admin.Data.Domain.Entities
+@using MyMedia.Admin.Data.Domain.Enums
+@using MyMedia.Admin.Data.Domain.Helpers
+
+@* ===== Componentes Blazor ===== *@
+@using MyMedia.Admin.Components
+@using MyMedia.Admin.Components.Layout
+@using MyMedia.Admin.Components.Shared
+@using MyMedia.Admin.Components.Buttons
+@using MyMedia.Admin.Components.Shared.Buttons
+@using MyMedia.Admin.Components.Shared.Filters
+@using MyMedia.Admin.Components.Shared.Filters.DataFilters
+@using MyMedia.Admin.Components.Shared.Filters.Pagination
+@using MyMedia.Admin.Components.Shared.Pagination
+
+@* ===== Conta / Autenticação ===== *@
+@using MyMedia.Admin.Components.Account
+@using MyMedia.Admin.Components.Account.Shared
+@using static Microsoft.AspNetCore.Components.Web.RenderMode

@@ -1,0 +1,106 @@
+﻿@page "/modoentregas/edit"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar</PageTitle>
+
+<h1 class="mb-3">Editar Modo de Entrega</h1>
+
+<hr />
+
+@if (ModoEntrega is null)
+{
+    <p><em>A Carregar...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post"
+                      Model="ModoEntrega"
+                      OnValidSubmit="UpdateModoEntrega"
+                      enctype="multipart/form-data"
+                      FormName="edit"
+                      Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <input type="hidden" name="ModoEntrega.Id" value="@ModoEntrega.Id" />
+
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Nome:</label>
+                    <InputText id="nome"
+                               @bind-Value="ModoEntrega.Nome"
+                               class="form-control"
+                               aria-required="true" />
+                    <ValidationMessage For="() => ModoEntrega.Nome" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="detalhe" class="form-label">Detalhe:</label>
+                    <InputText id="detalhe"
+                               @bind-Value="ModoEntrega.Detalhe"
+                               class="form-control" />
+                    <ValidationMessage For="() => ModoEntrega.Detalhe" class="text-danger" />
+                </div>
+
+                 <SaveButton />
+                 <BackButton Href="/modoEntregas" />
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    public ModoEntrega? ModoEntrega { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        ModoEntrega ??= await context.ModosEntrega
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (ModoEntrega is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    public async Task UpdateModoEntrega()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(ModoEntrega!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!ModoEntregaExists(ModoEntrega!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/modoentregas");
+    }
+
+    public bool ModoEntregaExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.ModosEntrega.Any(e => e.Id == id);
+    }
+}

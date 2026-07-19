@@ -1,0 +1,25 @@
+﻿@if (!string.IsNullOrWhiteSpace(Href))
+{
+    <div class="@WrapperClass">
+        <a href="@Href"
+           title="@Title"
+           class="@ButtonClass">
+            <span>@Text</span>
+            <i class="@IconClass" style="@IconStyle"></i>
+        </a>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = default!;
+    [Parameter, EditorRequired] public string Text { get; set; } = default!;
+
+    // opcional
+    [Parameter] public string Title { get; set; } = "Adicionar";
+    [Parameter] public string WrapperClass { get; set; } = "mb-3";
+    [Parameter] public string ButtonClass { get; set; } = "btn btn-outline-primary d-inline-flex align-items-center gap-2";
+
+    // ícone (default igual aos teus)
+    [Parameter] public string IconClass { get; set; } = "bi bi-plus-circle";
+    [Parameter] public string IconStyle { get; set; } = "font-size:1.3rem;";
+}

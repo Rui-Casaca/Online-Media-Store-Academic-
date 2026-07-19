@@ -1,0 +1,21 @@
+﻿@using System.Reflection
+
+<Router AppAssembly="@typeof(Program).Assembly"
+        AdditionalAssemblies="new[]
+                {
+                    typeof(MyMedia.Rcl.Common.Components.Pages.Public.Index).Assembly,
+                    typeof(MyMedia.Rcl.Products.Components.Pages.Index).Assembly
+                }">
+
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p>Página não encontrada.</p>
+        </LayoutView>
+    </NotFound>
+
+</Router>

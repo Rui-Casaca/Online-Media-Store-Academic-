@@ -1,0 +1,53 @@
+@if (IsOpen)
+{
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal show d-block" tabindex="-1" role="dialog" @onclick="OnBackdropClick">
+        <div class="modal-dialog @DialogClass" role="document" @onclick:stopPropagation="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@Title</h5>
+                    <button type="button" class="btn-close" @onclick="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    @ChildContent
+                </div>
+
+                @if (Footer is not null)
+                {
+                    <div class="modal-footer">
+                        @Footer
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string DialogClass { get; set; } = "";
+    [Parameter] public bool CloseOnBackdropClick { get; set; } = true;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    private async Task Close()
+    {
+        if (IsOpenChanged.HasDelegate)
+            await IsOpenChanged.InvokeAsync(false);
+
+        if (OnClose.HasDelegate)
+            await OnClose.InvokeAsync();
+    }
+
+    private Task OnBackdropClick()
+        => CloseOnBackdropClick ? Close() : Task.CompletedTask;
+}

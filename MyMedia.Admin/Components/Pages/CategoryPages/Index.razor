@@ -1,0 +1,240 @@
+﻿@page "/categoria"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ILogger<Index> Logger
+
+<PageTitle>Categorias</PageTitle>
+
+<h1>Lista de Categorias</h1>
+
+<AddEntityButton Href="/categoria/create"
+                 Text="Adicionar Categoria"
+                 Title="Nova categoria!" />
+
+<SmartFilters Type="FilterType.Categorias"
+              Title="Filtros de Categorias"
+              Model="filtros"
+              CategoriaPaiOptions="categoriasPaiOpcoes.Select(c => c.Nome)"
+              OnApply="AplicarFiltros"
+              OnClear="LimparFiltros"
+              IdPrefix="cat" />
+
+@if (HasItems)
+{
+    <PageSizeSelector Pagination="estadoPaginacao"
+                      Profile="PageSizeProfile.Extended"
+                      Label="Itens por página" />
+}
+
+<div class="mm-grid-shell mm-grid-shell--min">
+    @if (!HasItems)
+    {
+        <div class="mm-empty">
+            <div>
+                <i class="bi bi-inbox"></i>
+                <div class="fw-semibold">Ainda não existem categorias.</div>
+                <div class="mt-1">Crie a primeira categoria para começar.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <QuickGrid Items="@categoriasFiltradas"
+                   Pagination="@estadoPaginacao"
+                   TableClass="tabelasQuickGrid">
+
+            <TemplateColumn Title="Imagem" Context="categoria">
+                @{
+                    var src = GetCategoriaImageSrc(categoria);
+                }
+
+                @if (!string.IsNullOrWhiteSpace(src))
+                {
+                    <div style="width:100px;height:100px;">
+                        <img class="img-thumbnail mt-2"
+                             alt=""
+                             src="@src"
+                             style="width:100px;height:100px;object-fit:cover;"
+                             onerror="@ImgErrorJs" />
+
+                        <div class="img-thumbnail mt-2"
+                             aria-hidden="true"
+                             style="display:none;width:100px;height:100px;align-items:center;justify-content:center;">
+                            <i class="bi bi-image" style="font-size:2rem;opacity:.65;"></i>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:flex;width:100px;height:100px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.65;"></i>
+                    </div>
+                }
+            </TemplateColumn>
+
+            <PropertyColumn Property="categoria => categoria.Nome" Sortable="true">
+                <ColumnOptions>
+                    <div class="input-group input-group-sm"
+                         @onmousedown:stopPropagation="true"
+                         @onclick:stopPropagation="true">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search"
+                               class="form-control"
+                               placeholder="Nome Categoria"
+                               @bind-value="pesquisa"
+                               @bind-value:event="oninput" />
+                    </div>
+                </ColumnOptions>
+            </PropertyColumn>
+
+            <PropertyColumn Property="categoria => categoria.Ordem" Sortable="true" />
+
+            <TemplateColumn Title="Categoria Pai" Sortable="true" Context="categoria">
+                @(categoria.CategoriaPai != null ? categoria.CategoriaPai.Nome : "Sem Categoria Pai")
+            </TemplateColumn>
+
+            <TemplateColumn Title="Ações" Context="categoria">
+                <span class="mm-actions">
+                    <a title="Editar" href="@($"/categoria/edit?id={categoria.Id}")">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <a title="Detalhes" href="@($"/categoria/details?id={categoria.Id}")">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a title="Apagar" href="@($"/categoria/delete?id={categoria.Id}")">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </span>
+            </TemplateColumn>
+
+        </QuickGrid>
+
+        <div class="card-footer mt-2">
+            <Paginator State="@estadoPaginacao" />
+        </div>
+    }
+</div>
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private readonly FilterModel filtros = new();
+
+    private PaginationState estadoPaginacao = new() { ItemsPerPage = 5 };
+
+    private List<Categoria> listaCategorias = new();
+    private IQueryable<Categoria> categoriasFiltradas = Enumerable.Empty<Categoria>().AsQueryable();
+
+    private List<Categoria> categoriasPaiOpcoes = new();
+
+    private bool HasItems => categoriasFiltradas?.Any() ?? false;
+
+    private string _pesquisa = string.Empty;
+
+    private string pesquisa
+    {
+        get => _pesquisa;
+        set
+        {
+            _pesquisa = value ?? string.Empty;
+            AtualizarCategoriasFiltradas();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+        AtualizarCategoriasFiltradas();
+
+        Logger.LogInformation("[Categoria/Index] Página carregada");
+    }
+
+    private async Task LoadDataAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        listaCategorias = await db.Categorias
+            .AsNoTracking()
+            .Include(c => c.CategoriaPai)
+            .OrderBy(c => c.Ordem)
+            .ToListAsync();
+
+        categoriasPaiOpcoes = await db.Categorias
+            .AsNoTracking()
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+    }
+
+    private void AtualizarCategoriasFiltradas()
+    {
+        IEnumerable<Categoria> query = listaCategorias;
+
+        if (!string.IsNullOrWhiteSpace(_pesquisa))
+        {
+            query = query.Where(c =>
+                !string.IsNullOrWhiteSpace(c.Nome) &&
+                c.Nome.Contains(_pesquisa, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrEmpty(filtros.NomeCategoria))
+        {
+            query = query.Where(c =>
+                (c.Nome ?? string.Empty).Contains(filtros.NomeCategoria, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrEmpty(filtros.CategoriaPai))
+        {
+            query = query.Where(c =>
+                c.CategoriaPai != null && c.CategoriaPai.Nome == filtros.CategoriaPai);
+        }
+
+        categoriasFiltradas = query.AsQueryable();
+    }
+
+    private void AplicarFiltros() => AtualizarCategoriasFiltradas();
+
+    private void LimparFiltros()
+    {
+        filtros.ClearAll();
+        AtualizarCategoriasFiltradas();
+    }
+
+    private static string? GetCategoriaImageSrc(Categoria c)
+    {
+        if (c.Imagem is { Length: > 0 })
+        {
+            var mime = GuessMimeFromName(c.UrlImagem);
+            return $"data:{mime};base64,{Convert.ToBase64String(c.Imagem)}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(c.UrlImagem))
+            return c.UrlImagem;
+
+        return null;
+    }
+
+    private static string GuessMimeFromName(string? nameOrUrl)
+    {
+        if (string.IsNullOrWhiteSpace(nameOrUrl)) return "image/png";
+        var v = nameOrUrl.ToLowerInvariant();
+
+        if (v.EndsWith(".jpg") || v.EndsWith(".jpeg")) return "image/jpeg";
+        if (v.EndsWith(".webp")) return "image/webp";
+        if (v.EndsWith(".gif")) return "image/gif";
+        if (v.EndsWith(".svg")) return "image/svg+xml";
+
+        return "image/png";
+    }
+}

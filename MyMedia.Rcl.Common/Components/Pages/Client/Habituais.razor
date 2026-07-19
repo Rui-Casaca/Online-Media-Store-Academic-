@@ -1,0 +1,333 @@
+@page "/habituais"
+
+@inject IUserSessionService UserSessionService
+@inject IApiService ApiServices
+@inject IFavoritosTemporariosServices FavoritosTemporariosService
+@inject ICarrinhosComprasTemporarioServices CarrinhoComprasTemporarioService
+
+@implements IDisposable
+
+<PageTitle>Favoritos</PageTitle>
+
+<div class="mm-page">
+    <PageHeader Title="Página de Favoritos"
+                Subtitle="Guarda produtos para voltares a comprar mais rápido." />
+
+    <SmartFilters Type="FilterType.ClientFavorites"
+                  Model="@filtros"
+                  CategoriasOptions="@selCategorias"
+                  OnApply="AplicarFiltros"
+                  OnClear="LimparFiltros"
+                  Title="Filtros de Favoritos"
+                  ApplyText="Aplicar Filtros"
+                  ClearText="Limpar"
+                  IdPrefix="fav" />
+
+    <QuickGrid Items="@favoritosQueryable" @ref="refgrid" Pagination="@pagination" TableClass="quickgrid">
+        <TemplateColumn Title="Imagem" Context="produto">
+            <MediaThumb Bytes="produto.Imagem"
+                        Url="produto.UrlImagem"
+                        Width="100"
+                        Height="100"
+                        Class="img-thumbnail"
+                        Alt="" />
+        </TemplateColumn>
+
+        <PropertyColumn Title="Nome" Property="produto => produto.Nome" Sortable="true" />
+        <PropertyColumn Title="Detalhes" Property="produto => produto.Detalhe" Sortable="true" />
+
+        <TemplateColumn Title="Em stock" Context="produto" Sortable="true">
+            @produto.QtdEmStock.ToString("0", CultureInfo.InvariantCulture)
+        </TemplateColumn>
+
+        <TemplateColumn Title="Preço" Context="produto" Sortable="true">
+            @produto.Preco.GetValueOrDefault().ToString("C", CultureInfo.GetCultureInfo("pt-PT"))
+        </TemplateColumn>
+
+        <TemplateColumn Title="Disponível" Context="produto" Sortable="true">
+            @(produto.Disponivel ? "Sim" : "Não")
+        </TemplateColumn>
+
+        <TemplateColumn Title="Categoria" Context="produto" Sortable="true">
+            @(produto.categoria != null ? produto.categoria.Nome : "Sem Categoria")
+        </TemplateColumn>
+
+        <TemplateColumn Title="Ações" Context="produto">
+            <div class="mm-fav-actions">
+                <button class="btn btn-success btn-sm" type="button" @onclick="() => MostrarModal(produto)">
+                    <i class="bi bi-cart-plus me-1"></i>@(produto.ParaAluguer ? "Alugar" : "Comprar")
+                </button>
+
+                <button class="btn btn-outline-danger btn-sm" type="button" @onclick="() => RemoverDosFavoritos(produto)">
+                    <i class="bi bi-trash3 me-1"></i>Remover
+                </button>
+            </div>
+        </TemplateColumn>
+    </QuickGrid>
+
+    <div class="card-footer">
+        <GridFooter Pagination="@pagination"
+                    ItemsPerPageLabel="Produtos por página:"
+                    ItemsPerPageOptions="new[] { 5, 10 }" />
+    </div>
+
+    <AppModal IsOpen="@mostrarModal"
+              Title="Adicionar ao Carrinho"
+              OnClose="FecharModal">
+
+        <ChildContent>
+            @if (!string.IsNullOrWhiteSpace(modalErro))
+            {
+                <div class="alert alert-danger" role="alert">@modalErro</div>
+            }
+
+            <p><strong>Produto:</strong> @produtoSelecionado?.Nome</p>
+            <p><strong>Disponível:</strong> @(produtoSelecionado?.Disponivel == true ? "Sim" : "Não")</p>
+            <p><strong>Preço:</strong> @(produtoSelecionado?.Preco.GetValueOrDefault().ToString("C", CultureInfo.GetCultureInfo("pt-PT")))</p>
+
+            <label class="form-label mt-2">Quantidade:</label>
+            <input type="number"
+                   min="1"
+                   max="100"
+                   class="form-control"
+                   @bind="quantidade" />
+
+            <p class="mt-2">
+                <strong>Total:</strong> @(CalcularTotal().ToString("C", CultureInfo.GetCultureInfo("pt-PT")))
+            </p>
+        </ChildContent>
+
+        <Footer>
+            <button class="btn btn-secondary" type="button" @onclick="FecharModal">Cancelar</button>
+            <button class="btn btn-primary" type="button" @onclick="AdicionarAoCarrinhoModal">Adicionar</button>
+        </Footer>
+    </AppModal>
+</div>
+
+@code {
+    private ProdutoDTO? produtoSelecionado;
+    private bool mostrarModal;
+    private int quantidade = 1;
+
+    private string modalErro = string.Empty;
+
+    private bool estaLogado;
+    private bool _loaded;
+    private bool _refreshing;
+
+    private FilterModel filtros = new();
+
+    private PaginationState pagination = new PaginationState { ItemsPerPage = 5 };
+    private QuickGrid<ProdutoDTO>? refgrid;
+
+    private IQueryable<ProdutoDTO> favoritosQueryable = Enumerable.Empty<ProdutoDTO>().AsQueryable();
+    private List<ProdutoDTO> favoritosBase = new();
+
+    private List<string> selCategorias = new();
+
+    protected override void OnInitialized()
+    {
+        FavoritosTemporariosService.OnChange += OnFavoritosChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _loaded) return;
+        _loaded = true;
+
+        try
+        {
+            estaLogado = await UserSessionService.IsUserLoggedIn();
+
+            if (estaLogado)
+                await FavoritosTemporariosService.SincronizarFavoritosComAPI(ApiServices, true);
+
+            await AtualizarFavoritos();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch
+        {}
+    }
+
+    private void OnFavoritosChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_refreshing) return;
+
+            _refreshing = true;
+            try
+            {
+                await AtualizarFavoritos();
+                StateHasChanged();
+            }
+            finally
+            {
+                _refreshing = false;
+            }
+        });
+    }
+
+    public void Dispose()
+    {
+        FavoritosTemporariosService.OnChange -= OnFavoritosChanged;
+    }
+
+    private void AtualizarFiltros(List<ProdutoDTO> favoritosList)
+    {
+        selCategorias = favoritosList
+            .Select(f => f.categoria?.Nome ?? "Sem Categoria")
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+    }
+
+    private void AplicarFiltros()
+    {
+        IEnumerable<ProdutoDTO> query = favoritosBase;
+
+        if (!string.IsNullOrWhiteSpace(filtros.Nome))
+        {
+            query = query.Where(f =>
+                !string.IsNullOrEmpty(f.Nome) &&
+                f.Nome.Contains(filtros.Nome, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filtros.Categoria))
+        {
+            query = query.Where(f =>
+                (f.categoria?.Nome ?? "Sem Categoria") == filtros.Categoria);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filtros.Disponivel))
+        {
+            if (filtros.Disponivel == "true")
+                query = query.Where(f => f.Disponivel);
+            else if (filtros.Disponivel == "false")
+                query = query.Where(f => !f.Disponivel);
+        }
+
+        favoritosQueryable = query.AsQueryable();
+    }
+
+    private void LimparFiltros()
+    {
+        favoritosQueryable = favoritosBase.AsQueryable();
+    }
+
+    private async Task RemoverDosFavoritos(ProdutoDTO produto)
+    {
+        await FavoritosTemporariosService.RemoverFavoritoServico(produto.Id, ApiServices, UserSessionService);
+        await AtualizarFavoritos();
+        StateHasChanged();
+    }
+
+    private async Task AtualizarFavoritos()
+    {
+        var favoritos = (await FavoritosTemporariosService.GetProdutosFavoritos())
+            .GroupBy(f => f.ProdutoId)
+            .Select(g => g.First())
+            .ToList();
+
+        if (favoritos.Count == 0)
+        {
+            favoritosBase = new List<ProdutoDTO>();
+            favoritosQueryable = favoritosBase.AsQueryable();
+            AtualizarFiltros(favoritosBase);
+            return;
+        }
+
+        var tasks = favoritos.Select(async fav =>
+        {
+            try
+            {
+                var produtoResult = await ApiServices.ObterProdutoPorId(fav.ProdutoId);
+                if (produtoResult.Data == null) return null;
+
+                return new ProdutoDTO
+                {
+                    Id = produtoResult.Data.Id,
+                    Nome = produtoResult.Data.Nome,
+                    Detalhe = produtoResult.Data.Detalhe,
+                    UrlImagem = produtoResult.Data.UrlImagem,
+                    Imagem = produtoResult.Data.Imagem,
+                    Preco = produtoResult.Data.Preco ?? 0,
+                    Disponivel = produtoResult.Data.Disponivel,
+                    categoria = produtoResult.Data.categoria,
+                    modoEntrega = null,
+                    QtdEmStock = produtoResult.Data.QtdEmStock
+                };
+            }
+            catch
+            {
+                return null;
+            }
+        });
+
+        var produtos = await Task.WhenAll(tasks);
+
+        favoritosBase = produtos.Where(p => p != null).Select(p => p!).ToList();
+        favoritosQueryable = favoritosBase.AsQueryable();
+
+        AtualizarFiltros(favoritosBase);
+    }
+
+    private void MostrarModal(ProdutoDTO produto)
+    {
+        modalErro = string.Empty;
+        produtoSelecionado = produto;
+        quantidade = 1;
+        mostrarModal = true;
+    }
+
+    private Task FecharModal()
+    {
+        modalErro = string.Empty;
+        produtoSelecionado = null;
+        mostrarModal = false;
+
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task AdicionarAoCarrinhoModal()
+    {
+        modalErro = string.Empty;
+
+        if (produtoSelecionado is null)
+        {
+            modalErro = "Produto inválido.";
+            return;
+        }
+
+        if (quantidade < 1) quantidade = 1;
+        if (quantidade > 100) quantidade = 100;
+
+        await AdicionarAoCarrinho(produtoSelecionado, quantidade);
+
+        await FecharModal();
+    }
+
+    private decimal CalcularTotal()
+        => (produtoSelecionado?.Preco.GetValueOrDefault() ?? 0m) * quantidade;
+
+    private async Task AdicionarAoCarrinho(ProdutoDTO produto, int quantidadeAdicionar)
+    {
+        var clienteId = "";
+
+        if (await UserSessionService.IsUserLoggedIn())
+        {
+            var token = await UserSessionService.GetToken();
+            clienteId = token?.UtilizadorId ?? "";
+        }
+
+        ItemCarrinhoDTO item = new()
+        {
+            ProdutoId = produto.Id,
+            Quantidade = quantidadeAdicionar,
+            ClienteId = clienteId
+        };
+
+        await CarrinhoComprasTemporarioService.AdicionarProdutoCarrinho(ApiServices, UserSessionService, item);
+    }
+}

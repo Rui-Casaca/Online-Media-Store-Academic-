@@ -1,0 +1,340 @@
+﻿@page "/Account/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using MyMedia.Admin.Data
+@using MyMedia.Admin.Data.Domain.Helpers
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Register</PageTitle>
+
+<h1>Register</h1>
+
+<div class="row">
+    <div class="col-md-10">
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" asp-route-returnUrl="@ReturnUrl" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator />
+            <h2>Create a new account.</h2>
+            <hr />
+            <ValidationSummary class="text-danger" role="alert" />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Personal information</h4>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Name" class="form-control" placeholder="Name" />
+                        <label for="name">Name</label>
+                        <ValidationMessage For="() => Input.Name" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Apelido" class="form-control" placeholder="Apelido" />
+                        <label for="apelido">Apelido</label>
+                        <ValidationMessage For="() => Input.Apelido" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputNumber @bind-Value="Input.NIF" class="form-control" placeholder="NIF" />
+                        <label for="nif">NIF</label>
+                        <ValidationMessage For="() => Input.NIF" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Telemovel" class="form-control" placeholder="Telemóvel" />
+                        <label for="telemovel">Telemóvel</label>
+                        <ValidationMessage For="() => Input.Telemovel" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                        <label for="email">Email</label>
+                        <ValidationMessage For="() => Input.Email" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                        <label for="password">Password</label>
+                        <ValidationMessage For="() => Input.Password" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                        <label for="confirm-password">Confirm Password</label>
+                        <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4>Address information</h4>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Rua" class="form-control" placeholder="Rua" />
+                        <label for="rua">Rua</label>
+                        <ValidationMessage For="() => Input.Rua" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Localidade1" class="form-control" placeholder="Localidade" />
+                        <label for="localidade1">Localidade</label>
+                        <ValidationMessage For="() => Input.Localidade1" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.CodigoPostal" class="form-control" placeholder="1234-567" />
+                        <label for="codigoPostal">Código Postal</label>
+                        <ValidationMessage For="() => Input.CodigoPostal" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Cidade" class="form-control" placeholder="Cidade" />
+                        <label for="cidade">Cidade</label>
+                        <ValidationMessage For="() => Input.Cidade" class="text-danger" />
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Pais" class="form-control" placeholder="País" />
+                        <label for="pais">País</label>
+                        <ValidationMessage For="() => Input.Pais" class="text-danger" />
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+        </EditForm>
+    </div>
+
+    <div class="col-md-2">
+        <section>
+            <h3>Use another service to register.</h3>
+            <hr />
+            <ExternalLoginPicker />
+        </section>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        var user = CreateUser();
+
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+        user.Nome = Input.Name;
+        user.Apelido = Input.Apelido;
+        user.NIF = Input.NIF;
+        user.CodigoPostal = Input.CodigoPostal;
+        user.Telemovel = Input.Telemovel;
+        user.Rua = Input.Rua;
+        user.Localidade1 = Input.Localidade1;
+        user.Cidade = Input.Cidade;
+        user.Pais = Input.Pais;
+
+        // CONFIRMAR AUTOMATICAMENTE o EMAIL E TELEFONE POR SIMPLICIDADE
+        user.PhoneNumberConfirmed = true;
+        user.EmailConfirmed = true;
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+
+        //todos os novos utilizadores da aplicação vão ter a Role "Cliente" atribuída por defeito
+        //var add2Role = await UserManager.AddToRoleAsync(user, Roles.Cliente);
+
+        // atribuição de role inicial
+        result = await UserManager.AddToRoleAsync(user, Roles.FuncionarioPendente);
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+        user.Estado = EstadoUtilizador.Pendente;
+        await UserManager.UpdateAsync(user);
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
+            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code, ["returnUrl"] = ReturnUrl });
+
+        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
+
+        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            RedirectManager.RedirectTo(
+                "Account/RegisterConfirmation",
+                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        RedirectManager.RedirectToWithStatus(
+        "Account/Login",
+        "Registo efetuado. A tua conta de Funcionário está pendente de aprovação por um Administrador.",
+        HttpContext);
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "Name")]
+        public string Name { get; set; } = "";
+
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "Apelido")]
+        public string Apelido { get; set; } = "";
+
+        [Required]
+        [validarNIFUser(ErrorMessage = "O NIF é inválido.")]
+        public long NIF { get; set; }
+
+        [Required]
+        [RegularExpression(@"\d{4}-\d{3}", ErrorMessage = "Formato do Código Postal inválido. Exemplo: 1234-567")]
+        public string CodigoPostal { get; set; } = "";
+
+        [Required]
+        [RegularExpression(@"^9\d{8}$", ErrorMessage = "O número de telemóvel deve ter 9 dígitos e começar com '9'.")]
+        public string Telemovel { get; set; } = "";
+
+        [Required]
+        [StringLength(100)]
+        public string Rua { get; set; } = "";
+
+        [Required]
+        [StringLength(100)]
+        public string Localidade1 { get; set; } = "";
+
+        [Required]
+        [StringLength(100)]
+        public string Cidade { get; set; } = "Coimbra";
+
+        [Required]
+        [StringLength(100)]
+        public string Pais { get; set; } = "Portugal";
+
+        [Required]
+        [EmailAddress]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm password")]
+        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+
+    public class validarNIFUser : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+        {
+            if (value == null)
+            {
+                return new ValidationResult("O NIF é obrigatório.");
+            }
+
+            if (value is not long nif || nif.ToString().Length != 9)
+            {
+                return new ValidationResult("O NIF deve conter exatamente 9 dígitos.");
+            }
+
+            // Verificar se o NIF é válido (usando cálculo do dígito de controlo)
+            if (!IsValidNIF(nif))
+            {
+                return new ValidationResult("O NIF é inválido.");
+            }
+
+            // Caso seja válido, retorna sucesso
+            return ValidationResult.Success;
+        }
+
+        private bool IsValidNIF(long nif)
+        {
+            string nifString = nif.ToString();
+
+            // Primeiro dígito do NIF entre 1 e 9
+            int primeiroDigito = int.Parse(nifString[0].ToString());
+            if (primeiroDigito < 1 || primeiroDigito > 9)
+            {
+                return false;
+            }
+
+            // Calcular o dígito de controlo
+            int total = 0;
+
+            for (int i = 0; i < 8; i++)
+            {
+                total += int.Parse(nifString[i].ToString()) * (9 - i);
+            }
+
+            int digitoDeControlo = 11 - (total % 11);
+            if (digitoDeControlo >= 10)
+            {
+                digitoDeControlo = 0;
+            }
+
+            return digitoDeControlo == int.Parse(nifString[8].ToString());
+        }
+    }
+}

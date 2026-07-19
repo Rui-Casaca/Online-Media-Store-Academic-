@@ -1,0 +1,133 @@
+﻿@page "/sobre"
+
+<PageTitle>Sobre</PageTitle>
+
+<div class="mm-about mm-about-soft">
+    <header class="mm-about-header">
+        <div>
+            <h1 class="m-0">Sobre</h1>
+            <p class="text-muted m-0">Informações da aplicação e contactos.</p>
+        </div>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card h-100 mm-card">
+                <div class="card-header">
+                    Contactos
+                </div>
+
+                <div class="card-body">
+                    <div class="mm-kv">
+                        <div class="mm-kv-row">
+                            <span class="mm-kv-label">Empresa</span>
+                            <span class="mm-kv-value">@AppConfig.tituloHomePage</span>
+                        </div>
+                        <div class="mm-kv-row">
+                            <span class="mm-kv-label">Email</span>
+                            <span class="mm-kv-value">@AppConfig.mail</span>
+                        </div>
+                        <div class="mm-kv-row">
+                            <span class="mm-kv-label">Telefone</span>
+                            <span class="mm-kv-value">@AppConfig.telefone</span>
+                        </div>
+                        <div class="mm-kv-row">
+                            <span class="mm-kv-label">Endereço</span>
+                            <span class="mm-kv-value">@AppConfig.enderecoHome</span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="mm-credits">
+                        <div class="fw-semibold mb-1">Desenvolvimento</div>
+                        <p class="m-0 text-muted">
+                            Projeto desenvolvido por <strong>Rui Casaca</strong> e <strong>Davi Gama</strong>,
+                            no âmbito de <strong>Programação Web</strong> (ISEC).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-footer text-muted small">
+                    Área destinada a perfis autorizados (Admin/Funcionário).
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card h-100 mm-card">
+                <div class="card-header">
+                    Visão geral
+                </div>
+
+                <div class="card-body">
+                    <p class="mb-3">
+                        O <strong>MyMEDIA</strong> é uma aplicação de gestão e venda com catálogo, permitindo administrar
+                        produtos, categorias, encomendas e modos de entrega com navegação rápida.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="mm-soft-block">
+                                <div class="fw-semibold mb-1">Catálogo</div>
+                                <div class="text-muted">
+                                    Produtos com filtros, ordenação e paginação. Gestão de preços, stock e estado ativo/inativo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mm-soft-block">
+                                <div class="fw-semibold mb-1">Encomendas</div>
+                                <div class="text-muted">
+                                    Criação e acompanhamento de encomendas, com atualização de stock e simulação de expedição/entrega.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mm-soft-block">
+                                <div class="fw-semibold mb-1">Utilizadores</div>
+                                <div class="text-muted">
+                                    Gestão de clientes/fornecedores, ativação/inativação e estados (Pendente/Ativo).
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mm-soft-block">
+                                <div class="fw-semibold mb-1">Perfis</div>
+                                <div class="text-muted">
+                                    Autorização por roles: Administrador e Funcionário no painel; Cliente e Fornecedor no sistema.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="text-muted small">
+                        Algumas operações são simuladas (ex.: pagamentos e expedição), mantendo consistência de estados e stocks.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mm-about-soft .mm-about-badges { display: none; }
+
+    .mm-soft-block{
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: rgba(255,255,255,.03);
+    }
+
+    .mm-soft-block .text-muted{
+        line-height: 1.4;
+    }
+</style>
+
+@code { }

@@ -1,0 +1,157 @@
+@page "/perfil-fornecedor"
+
+@attribute [Authorize]
+
+@inject IApiService ApiServices
+@inject IUserSessionService Session
+@inject NavigationManager Nav
+
+<PageTitle>Perfil do Fornecedor</PageTitle>
+
+<div class="mm-auth">
+    <div class="mm-auth-card mm-auth-card-wide">
+        <div class="mm-auth-header">
+            <h1>Perfil do Fornecedor</h1>
+            <p>Atualiza os dados da tua conta empresarial.</p>
+        </div>
+
+        <div class="mm-auth-body">
+            @if (!string.IsNullOrWhiteSpace(statusMessage))
+            {
+                <div class="alert @statusClass" role="alert">@statusMessage</div>
+            }
+
+            @if (isLoading)
+            {
+                <p><em>A carregar...</em></p>
+            }
+            else if (Model is null)
+            {
+                <div class="alert alert-danger">Não foi possível carregar os dados do perfil.</div>
+            }
+            else
+            {
+                <EditForm Model="Model" OnValidSubmit="GuardarAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mm-grid-2">
+                        <div>
+                            <label class="form-label">Nome</label>
+                            <InputText class="form-control" @bind-Value="Model.Nome" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Apelido</label>
+                            <InputText class="form-control" @bind-Value="Model.Apelido" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Email</label>
+                            <InputText class="form-control" @bind-Value="Model.Email" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Telemóvel</label>
+                            <InputText class="form-control" @bind-Value="Model.Telemovel" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Rua</label>
+                            <InputText class="form-control" @bind-Value="Model.Rua" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Localidade</label>
+                            <InputText class="form-control" @bind-Value="Model.Localidade1" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Cidade</label>
+                            <InputText class="form-control" @bind-Value="Model.Cidade" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">País</label>
+                            <InputText class="form-control" @bind-Value="Model.Pais" />
+                        </div>
+
+                        <div>
+                            <label class="form-label">Código Postal</label>
+                            <InputText class="form-control" @bind-Value="Model.CodigoPostal" />
+                        </div>
+                    </div>
+
+                    <div class="mm-auth-actions">
+                        <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                            @(isBusy ? "A guardar..." : "Guardar")
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private UtilizadorDTO? Model;
+    private bool isLoading = true;
+    private bool isBusy;
+
+    private string statusMessage = string.Empty;
+    private string statusClass = "alert-danger";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await Session.GetToken();
+        if (token is null || string.IsNullOrWhiteSpace(token.AccessToken))
+        {
+            Nav.NavigateTo("/login-fornecedor", true);
+            return;
+        }
+
+        if (!string.Equals(token.UtilizadorTipo, "Fornecedor", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.Equals(token.UtilizadorTipo, "Cliente", StringComparison.OrdinalIgnoreCase))
+                Nav.NavigateTo("/perfil-cliente", true);
+            else
+                Nav.NavigateTo("/", true);
+
+            return;
+        }
+
+        var r = await ApiServices.ObterDadosUtilizadorAsync();
+        if (!r.Success || r.Data is null)
+        {
+            statusMessage = r.ErrorMessage ?? "Erro ao carregar perfil.";
+            statusClass = "alert-danger";
+            isLoading = false;
+            return;
+        }
+
+        Model = r.Data;
+        isLoading = false;
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (Model is null) return;
+
+        isBusy = true;
+        statusMessage = string.Empty;
+
+        var r = await ApiServices.EditarDadosUtilizadorAsync(Model);
+        if (r.Success)
+        {
+            statusMessage = "Perfil atualizado com sucesso.";
+            statusClass = "alert-success";
+        }
+        else
+        {
+            statusMessage = r.ErrorMessage ?? "Erro ao atualizar perfil.";
+            statusClass = "alert-danger";
+        }
+
+        isBusy = false;
+    }
+}

@@ -1,0 +1,227 @@
+﻿@page "/categoria/create"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Forms
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Criar</PageTitle>
+
+<h1>Criar Categoria</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert @statusClass" role="alert">
+                @errorMessage
+            </div>
+        }
+
+        <EditForm Model="categoria" OnValidSubmit="AddCategoria">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="mb-3">
+                <label class="form-label">Preview da imagem</label>
+
+                @{
+                    var src = GetCategoriaImageSrc();
+                }
+
+                @if (!string.IsNullOrWhiteSpace(src))
+                {
+                    <div style="width:200px;height:200px;">
+                        <img id="imagePreview"
+                             class="img-thumbnail mt-2"
+                             alt=""
+                             src="@src"
+                             style="width:200px;height:200px;object-fit:cover;"
+                             onerror="@ImgErrorJs" />
+
+                        <div class="img-thumbnail mt-2"
+                             aria-hidden="true"
+                             style="display:none;width:200px;height:200px;align-items:center;justify-content:center;">
+                            <i class="bi bi-image" style="font-size:3rem;opacity:.65;"></i>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:flex;width:200px;height:200px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:3rem;opacity:.65;"></i>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome</label>
+                <InputText id="nome" @bind-Value="categoria.Nome" class="form-control" />
+                <ValidationMessage For="() => categoria.Nome" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label for="ordem" class="form-label">Ordem</label>
+                <InputNumber id="ordem" @bind-Value="categoria.Ordem" class="form-control" />
+                <ValidationMessage For="() => categoria.Ordem" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label for="categoriaPai" class="form-label">Categoria Pai</label>
+                <InputSelect id="categoriaPai" class="form-select" @bind-Value="categoria.CategoriaPaiId">
+                    <option value="">-- Sem Categoria Pai (Raiz) --</option>
+                    @foreach (var cat in categoriasDisponiveis)
+                    {
+                        <option value="@cat.Id">@cat.Nome</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => categoria.CategoriaPaiId" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Upload de imagem</label>
+                <InputFile OnChange="OnImageChange"
+                           class="form-control"
+                           accept="image/png,image/jpg,image/jpeg" />
+            </div>
+
+            <SaveButton />
+            <BackButton Href="/categoria" />
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private string? errorMessage;
+    private string statusClass = "alert-danger";
+
+    public Categoria categoria { get; set; } = new();
+
+    private List<Categoria> categoriasDisponiveis = new();
+
+    private string? previewUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        categoriasDisponiveis = await db.Categorias
+            .AsNoTracking()
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+    }
+
+    private string? GetCategoriaImageSrc()
+    {
+        if (!string.IsNullOrWhiteSpace(previewUrl))
+            return previewUrl;
+
+        if (categoria.Imagem is { Length: > 0 })
+        {
+            var mime = GuessMimeFromName(categoria.UrlImagem);
+            return $"data:{mime};base64,{Convert.ToBase64String(categoria.Imagem)}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(categoria.UrlImagem))
+            return categoria.UrlImagem;
+
+        return null;
+    }
+
+    private static string GuessMimeFromName(string? nameOrUrl)
+    {
+        if (string.IsNullOrWhiteSpace(nameOrUrl)) return "image/png";
+        var v = nameOrUrl.ToLowerInvariant();
+
+        if (v.EndsWith(".jpg") || v.EndsWith(".jpeg")) return "image/jpeg";
+        if (v.EndsWith(".webp")) return "image/webp";
+        if (v.EndsWith(".gif")) return "image/gif";
+        if (v.EndsWith(".svg")) return "image/svg+xml";
+
+        return "image/png";
+    }
+
+    private async Task OnImageChange(InputFileChangeEventArgs e)
+    {
+        errorMessage = null;
+
+        var file = e.File;
+        const long maxFileSize = 5 * 1024 * 1024; // 5 MB
+
+        if (file.Size > maxFileSize)
+        {
+            errorMessage = "Erro: A imagem não pode exceder 200 KB.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (ext != ".jpg" && ext != ".jpeg" && ext != ".png")
+        {
+            errorMessage = "Erro: Tipo de imagem inválido. Apenas .jpg, .jpeg e .png são permitidos.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        using var ms = new MemoryStream();
+        await file.OpenReadStream(maxFileSize).CopyToAsync(ms);
+
+        categoria.Imagem = ms.ToArray();
+
+        if (string.IsNullOrWhiteSpace(categoria.UrlImagem))
+            categoria.UrlImagem = file.Name;
+
+        previewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(categoria.Imagem)}";
+    }
+
+    public async Task AddCategoria()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        try
+        {
+            var nomeExistente = await db.Categorias
+                .AnyAsync(c => c.Nome!.ToLower() == categoria.Nome!.ToLower());
+
+            if (nomeExistente)
+            {
+                errorMessage = "Erro: Já existe uma categoria com o mesmo nome.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (categoria.CategoriaPaiId.HasValue && categoria.CategoriaPaiId.Value == categoria.Id)
+                categoria.CategoriaPaiId = null;
+
+            if (categoria.CategoriaPaiId.HasValue)
+            {
+                var paiExiste = await db.Categorias.AnyAsync(c => c.Id == categoria.CategoriaPaiId.Value);
+                if (!paiExiste)
+                {
+                    errorMessage = "Erro: A Categoria Pai selecionada não é válida.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+            }
+
+            db.Categorias.Add(categoria);
+            await db.SaveChangesAsync();
+
+            NavigationManager.NavigateTo("/categoria");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ocorreu um erro: {ex.Message}";
+            statusClass = "alert-danger";
+        }
+    }
+}

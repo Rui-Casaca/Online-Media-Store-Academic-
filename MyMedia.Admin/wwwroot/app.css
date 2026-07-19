@@ -1,0 +1,1072 @@
+﻿/* =========================================================
+   APP.CSS — MyMedia.Admin
+   ========================================================= */
+
+/* ---------- TOKENS ---------- */
+:root {
+    --mm-blue: #4696B4;
+    --mm-blue-2: #3C8CAA;
+    --mm-cyan: #148CC8;
+    --mm-teal: #5AA0B4;
+    --mm-orange: #F0A050;
+    --mm-bg-0: #071326;
+    --mm-bg-1: #0A1C33;
+    --mm-panel: rgba(255,255,255,.06);
+    --mm-panel-2: rgba(255,255,255,.04);
+    --mm-text: #EAF2FF;
+    --mm-muted: rgba(234,242,255,.72);
+    --mm-text-dark: #0b0f14;
+    --mm-border: rgba(255,255,255,.14);
+    --mm-grid-border: rgba(255,255,255,.10);
+    --mm-glow: 0 0 0 1px rgba(20,140,200,.25), 0 10px 30px rgba(0,0,0,.35);
+    --mm-glow-strong: 0 0 0 1px rgba(20,140,200,.55), 0 14px 40px rgba(0,0,0,.45);
+    --mm-radius: 18px;
+    --mm-hero-max: 860px;
+    --mm-option-bg: #ffffff;
+    --mm-option-text: #0b0f14;
+    --mm-popup-bg: rgba(7,19,38,.96);
+    --mm-scroll-track: rgba(255,255,255,.08);
+    --mm-scroll-thumb: rgba(255,255,255,.22);
+    --mm-btn-radius: 14px;
+    --mm-btn-font-weight: 650;
+    --mm-btn-shadow: 0 8px 18px rgba(0,0,0,.22);
+    --mm-btn-shadow-hover: 0 10px 24px rgba(0,0,0,.28);
+    --mm-btn-focus-ring: 0 0 0 .18rem rgba(255,255,255,.18);
+    color-scheme: dark;
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+html, body {
+    height: 100%
+}
+
+body {
+    margin: 0;
+    font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    color: var(--mm-text);
+    background: linear-gradient(180deg,#0b223d 0%,#081f36 35%,#071a2d 65%,#071326 100%);
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--mm-text)
+}
+
+p, label, small, .mm-muted {
+    color: var(--mm-muted)
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 .2rem rgba(240,160,80,.25);
+}
+
+/* =========================================================
+   BOOTSTRAP (dark glass)
+   ========================================================= */
+.card {
+    background: var(--mm-panel);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius);
+    box-shadow: var(--mm-glow);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.card-header, .card-footer {
+    background: rgba(255,255,255,.03);
+    border-color: var(--mm-border);
+    color: var(--mm-text);
+}
+
+.form-control, .form-select {
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--mm-border);
+    color: var(--mm-text);
+    border-radius: 14px;
+}
+
+    .form-control::placeholder {
+        color: rgba(234,242,255,.45)
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255,255,255,.08);
+        border-color: rgba(20,140,200,.55);
+        box-shadow: 0 0 0 .2rem rgba(20,140,200,.20);
+        color: var(--mm-text);
+    }
+
+    .form-select:disabled,
+    .form-control:disabled {
+        background-color: rgba(255,255,255,.06) !important;
+        color: var(--mm-text) !important;
+        opacity: 1 !important;
+        -webkit-text-fill-color: var(--mm-text) !important;
+    }
+
+    .form-select option {
+        background: var(--mm-option-bg);
+        color: var(--mm-option-text)
+    }
+
+.input-group-text {
+    background: rgba(255,255,255,.08);
+    border: 1px solid var(--mm-border);
+    color: var(--mm-text);
+    border-radius: 14px;
+}
+
+.btn-outline-secondary {
+    border-color: var(--mm-border);
+    color: var(--mm-text);
+}
+
+    .btn-outline-secondary:hover {
+        background: rgba(255,255,255,.08);
+        border-color: rgba(255,255,255,.22);
+    }
+
+.alert {
+    border-radius: 14px;
+    border: 1px solid var(--mm-border);
+    background: rgba(255,255,255,.06);
+    color: var(--mm-text);
+}
+
+.img-thumbnail {
+    background: rgba(255,255,255,.05) !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    box-shadow: none !important;
+    border-radius: 14px;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* =========================================================
+   HOME HERO
+   ========================================================= */
+.home-hero {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 0;
+}
+
+.home-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+}
+
+/* =========================================================
+   QUICKGRID SHELL
+   ========================================================= */
+.mm-grid-shell {
+    margin-top: .75rem;
+    padding: 1rem;
+    border-radius: var(--mm-radius);
+    border: 1px solid var(--mm-border);
+    background: var(--mm-panel-2);
+    box-shadow: var(--mm-glow);
+}
+
+.mm-grid-shell--min {
+    min-height: 260px
+}
+
+table.tabelasQuickGrid {
+    width: 100%;
+    table-layout: fixed;
+}
+
+/* =========================================================
+   QUICKGRID TABLE
+   ========================================================= */
+table.quickgrid {
+    width: 100%;
+    background: transparent !important;
+    color: #fff !important;
+    border-color: var(--mm-grid-border) !important;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    table.quickgrid thead,
+    table.quickgrid thead tr {
+        background: rgba(255,255,255,.06) !important;
+    }
+
+        table.quickgrid thead th {
+            background: rgba(255,255,255,.06) !important;
+            color: #fff !important;
+            border-bottom: 1px solid var(--mm-grid-border) !important;
+            padding: .95rem 1rem !important;
+            position: relative;
+            vertical-align: middle !important;
+            text-align: center !important;
+            border-right: 1px solid var(--mm-grid-border) !important;
+        }
+
+            table.quickgrid thead th:last-child {
+                border-right: 0 !important
+            }
+
+            table.quickgrid thead th:has(.col-options-button) {
+                padding-left: 3.25rem !important;
+            }
+
+            table.quickgrid thead th > button:not(.col-options-button),
+            table.quickgrid thead th > a,
+            table.quickgrid thead th > span,
+            table.quickgrid thead th button.col-title,
+            table.quickgrid thead th .col-title {
+                background: transparent !important;
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 auto !important;
+                color: #fff !important;
+                font-weight: 800 !important;
+                letter-spacing: -.01em;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 100% !important;
+                text-decoration: none !important;
+            }
+
+    table.quickgrid tbody td {
+        background: transparent !important;
+        color: #fff !important;
+        padding: 1rem 1rem !important;
+        vertical-align: middle !important;
+        text-align: center !important;
+        border-bottom: 1px solid rgba(255,255,255,.06) !important;
+        border-right: 1px solid rgba(255,255,255,.08) !important;
+    }
+
+        table.quickgrid tbody td:last-child {
+            border-right: 0 !important
+        }
+
+table.tabelasQuickGrid th,
+table.tabelasQuickGrid td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+    table.tabelasQuickGrid td .form-control,
+    table.tabelasQuickGrid td .form-select {
+        white-space: normal;
+    }
+
+table.quickgrid .bi,
+table.quickgrid i.bi {
+    color: #fff !important
+}
+
+table.quickgrid svg,
+table.quickgrid svg * {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+}
+
+/* =========================================================
+   COLUMN OPTIONS (HAMBURGUER)
+   ========================================================= */
+table.quickgrid thead th .col-options-button,
+table.quickgrid thead th button.col-options-button {
+    position: absolute !important;
+    left: .45rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255,255,255,.16) !important;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M4%206h16M4%2012h16M4%2018h16%27/%3E%3C/svg%3E") center center / 1rem no-repeat !important;
+    background-color: rgba(255,255,255,.06) !important;
+    box-shadow: 0 0 0 1px rgba(20,140,200,.10) !important;
+    cursor: pointer !important;
+    opacity: .95 !important;
+    z-index: 5 !important;
+}
+
+    table.quickgrid thead th .col-options-button:hover {
+        background-color: rgba(255,255,255,.10) !important;
+        border-color: rgba(255,255,255,.24) !important;
+    }
+
+    table.quickgrid thead th .col-options-button:focus,
+    table.quickgrid thead th .col-options-button:focus-visible {
+        outline: none !important;
+        box-shadow: 0 0 0 .18rem rgba(20,140,200,.22) !important;
+    }
+
+table.quickgrid thead th:has(.col-options, .quickgrid-col-options, .column-options, .quickgrid-column-options)
+.col-options-button,
+table.quickgrid thead th:has(.col-options, .quickgrid-col-options, .column-options, .quickgrid-column-options)
+button.col-options-button {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%206%20L18%2018%27/%3E%3Cpath%20d%3D%27M18%206%20L6%2018%27/%3E%3C/svg%3E") !important;
+}
+
+table.quickgrid thead th .col-options-button[aria-expanded="true"],
+table.quickgrid thead th button.col-options-button[aria-expanded="true"] {
+    opacity: .95 !important;
+    pointer-events: auto !important;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%206%20L18%2018%27/%3E%3Cpath%20d%3D%27M18%206%20L6%2018%27/%3E%3C/svg%3E") !important;
+}
+
+.col-options,
+.quickgrid-col-options,
+.column-options,
+.quickgrid-column-options,
+.quickgrid .col-options,
+.quickgrid .quickgrid-col-options {
+    background: var(--mm-popup-bg) !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--mm-glow-strong) !important;
+    color: #fff !important;
+    padding: .85rem !important;
+    min-width: 360px !important;
+    position: relative !important;
+    z-index: 50 !important;
+}
+
+    .col-options .form-control,
+    .quickgrid-col-options .form-control,
+    .column-options .form-control {
+        min-width: 240px;
+        color: #fff !important;
+    }
+
+    .col-options .input-group-text,
+    .quickgrid-col-options .input-group-text,
+    .column-options .input-group-text {
+        background: rgba(255,255,255,.08) !important;
+        border-color: rgba(255,255,255,.14) !important;
+        color: #fff !important;
+    }
+
+    .col-options .btn,
+    .quickgrid-col-options .btn,
+    .column-options .btn {
+        border-color: rgba(255,255,255,.14) !important;
+        color: #fff !important;
+    }
+
+        .col-options .btn:hover,
+        .quickgrid-col-options .btn:hover,
+        .column-options .btn:hover {
+            background: rgba(255,255,255,.08) !important;
+        }
+
+table.quickgrid select.form-select option,
+table.quickgrid select.form-select option:checked {
+    color: #0b0f14 !important;
+    background: #ffffff !important;
+}
+
+/* =========================================================
+   IMAGENS NAS TABELAS
+   ========================================================= */
+table.quickgrid td img.img-thumbnail {
+    display: inline-block;
+    margin: .5rem auto 0 auto !important;
+}
+
+table.quickgrid td .img-thumbnail[aria-hidden="true"] {
+    margin: .5rem auto 0 auto !important;
+}
+
+table.quickgrid td div[style*="width:100px"][style*="height:100px"] {
+    margin: 0 auto !important;
+}
+
+/* =========================================================
+   AÇÕES
+   ========================================================= */
+.mm-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    white-space: nowrap;
+}
+
+    .mm-actions a,
+    .mm-actions button {
+        color: #fff !important
+    }
+
+        .mm-actions a:hover {
+            opacity: .9
+        }
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+.mm-empty {
+    min-height: 220px;
+    border-radius: 14px;
+    border: 1px dashed rgba(255,255,255,.22);
+    background: rgba(255,255,255,.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    text-align: center;
+    color: var(--mm-muted);
+}
+
+    .mm-empty i {
+        font-size: 2rem;
+        display: inline-block;
+        margin-bottom: .5rem;
+        color: rgba(234,242,255,.75);
+    }
+
+/* =========================================================
+   PAGINAÇÃO (Bootstrap .pagination)
+   ========================================================= */
+.pagination {
+    margin-bottom: 0
+}
+
+    .pagination .page-link,
+    .pagination a,
+    .pagination button {
+        color: #fff !important;
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+    }
+
+        .pagination .page-link:hover,
+        .pagination a:hover,
+        .pagination button:hover {
+            background-color: rgba(255,255,255,.08) !important;
+            border-color: transparent !important;
+            color: #fff !important;
+        }
+
+    .pagination .page-item.active .page-link,
+    .pagination .page-item.active a,
+    .pagination .page-item.active button {
+        color: #fff !important;
+        background-color: rgba(20,140,200,.35) !important;
+        border-color: rgba(20,140,200,.55) !important;
+    }
+
+    .pagination .page-item.disabled .page-link,
+    .pagination .page-item.disabled a,
+    .pagination .page-item.disabled button,
+    .pagination button:disabled {
+        color: rgba(255,255,255,.55) !important;
+        opacity: 1 !important;
+    }
+
+    .pagination svg,
+    .pagination svg * {
+        fill: #fff !important;
+        stroke: #fff !important;
+        color: #fff !important;
+    }
+
+/* =========================================================
+   QUICKGRID PAGINATOR (Paginator component)
+   ========================================================= */
+.paginator {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    border-top: 1px solid var(--mm-border) !important;
+    margin-top: .75rem;
+    padding: .5rem 0;
+}
+
+    .paginator .pagination-text {
+        margin: 0 .5rem;
+        color: var(--mm-muted) !important;
+    }
+
+    .paginator nav {
+        display: flex;
+        margin-left: auto;
+        gap: .5rem;
+        align-items: center;
+    }
+
+        .paginator nav button,
+        .paginator button {
+            border: 1px solid rgba(255,255,255,.14) !important;
+            background-color: rgba(255,255,255,.06) !important;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 999px;
+            background-repeat: no-repeat !important;
+            background-position: center !important;
+            background-size: 1rem 1rem !important;
+            box-shadow: 0 0 0 1px rgba(20,140,200,.10) !important;
+            cursor: pointer;
+            color: transparent !important;
+            padding: 0 !important;
+        }
+
+            .paginator nav button:hover:not([disabled]),
+            .paginator button:hover:not([disabled]) {
+                background-color: rgba(255,255,255,.10) !important;
+                border-color: rgba(255,255,255,.24) !important;
+            }
+
+            .paginator nav button:active:not([disabled]),
+            .paginator button:active:not([disabled]) {
+                background-color: rgba(255,255,255,.14) !important;
+            }
+
+            .paginator nav button[disabled],
+            .paginator button[disabled] {
+                opacity: .45 !important;
+                cursor: default;
+            }
+
+            .paginator nav button.go-first,
+            .paginator button.go-first {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 17l-5-5 5-5'/%3E%3Cpath d='M18 17l-5-5 5-5'/%3E%3C/svg%3E") !important;
+            }
+
+            .paginator nav button.go-previous,
+            .paginator button.go-previous {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") !important;
+            }
+
+            .paginator nav button.go-next,
+            .paginator button.go-next {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") !important;
+            }
+
+            .paginator nav button.go-last,
+            .paginator button.go-last {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 17l5-5-5-5'/%3E%3Cpath d='M6 17l5-5-5-5'/%3E%3C/svg%3E") !important;
+            }
+
+/* =========================================================
+   DATE INPUT
+   ========================================================= */
+input[type="date"].mm-date {
+    color-scheme: dark
+}
+
+    input[type="date"].mm-date::-webkit-calendar-picker-indicator {
+        -webkit-filter: brightness(0) invert(1) !important;
+        filter: brightness(0) invert(1) !important;
+        opacity: 1 !important;
+        cursor: pointer;
+    }
+
+/* =========================================================
+   BOOTSTRAP TABLE VARS
+   ========================================================= */
+.table,
+table.table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: #fff !important;
+    --bs-table-striped-bg: rgba(255,255,255,.03) !important;
+    --bs-table-striped-color: #fff !important;
+    --bs-table-active-bg: rgba(255,255,255,.05) !important;
+    --bs-table-active-color: #fff !important;
+    --bs-table-hover-bg: rgba(255,255,255,.05) !important;
+    --bs-table-hover-color: #fff !important;
+    background: transparent !important;
+    color: #fff !important;
+}
+
+/* =========================================================
+   SCROLL
+   ========================================================= */
+article.content {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-color: var(--mm-scroll-thumb) var(--mm-scroll-track);
+}
+
+    article.content::-webkit-scrollbar {
+        height: 12px
+    }
+
+    article.content::-webkit-scrollbar-track {
+        background: var(--mm-scroll-track);
+        border-radius: 999px;
+    }
+
+    article.content::-webkit-scrollbar-thumb {
+        background: var(--mm-scroll-thumb);
+        border-radius: 999px;
+    }
+
+        article.content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,.30);
+        }
+
+/* =========================================================
+   HR
+   ========================================================= */
+hr {
+    border-color: rgba(255,255,255,.10);
+    opacity: 1
+}
+
+/* =========================================================
+   BLAZOR ERROR UI
+   ========================================================= */
+#blazor-error-ui {
+    background: rgba(255,255,200,.95);
+    color: #111;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0,0,0,.2);
+    display: none;
+    left: 0;
+    padding: .6rem 1.25rem .7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: .75rem;
+        top: .5rem;
+    }
+
+/* =========================================================
+   BOTÕES (RCL)
+   ========================================================= */
+.mm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    padding: .55rem 1rem;
+    border-radius: var(--mm-btn-radius);
+    font-weight: var(--mm-btn-font-weight);
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    color: #fff !important;
+    background-color: transparent;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease, filter .18s ease;
+}
+
+    .mm-btn i {
+        font-size: 1.15rem;
+        line-height: 1
+    }
+
+    .mm-btn:hover {
+        box-shadow: var(--mm-btn-shadow-hover);
+        transform: translateY(-1px);
+        color: #fff !important;
+        text-decoration: none;
+    }
+
+    .mm-btn:active {
+        transform: translateY(0);
+        filter: brightness(.98)
+    }
+
+    .mm-btn:focus, .mm-btn:focus-visible {
+        outline: none;
+        box-shadow: var(--mm-btn-focus-ring);
+    }
+
+    .mm-btn:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none
+    }
+
+.mm-btn-save {
+    background-color: rgba(13,110,253,.92);
+    border-color: rgba(13,110,253,.55);
+    box-shadow: var(--mm-btn-shadow);
+}
+
+    .mm-btn-save:hover {
+        background-color: rgba(240,160,80,.95);
+        border-color: rgba(240,160,80,.70);
+    }
+
+.mm-btn-back {
+    background-color: rgba(108,117,125,.18);
+    border-color: rgba(255,255,255,.22);
+    box-shadow: var(--mm-btn-shadow);
+}
+
+    .mm-btn-back:hover {
+        background-color: rgba(108,117,125,.28);
+        border-color: rgba(255,255,255,.32);
+    }
+
+.mm-btn-edit {
+    background-color: rgba(102,16,242,.35);
+    border-color: rgba(102,16,242,.55);
+    box-shadow: var(--mm-btn-shadow);
+}
+
+    .mm-btn-edit:hover {
+        background-color: rgba(102,16,242,.50);
+        border-color: rgba(102,16,242,.70);
+    }
+
+.mm-btn-delete {
+    background-color: rgba(220,53,69,.40);
+    border-color: rgba(220,53,69,.60);
+    box-shadow: var(--mm-btn-shadow);
+}
+
+    .mm-btn-delete:hover {
+        background-color: rgba(220,53,69,.62);
+        border-color: rgba(220,53,69,.78);
+    }
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+.modal-backdrop.show {
+    opacity: .65
+}
+
+.modal .modal-content {
+    background: rgba(7,19,38,.96) !important;
+    color: var(--mm-text) !important;
+    border: 1px solid var(--mm-border) !important;
+    border-radius: var(--mm-radius) !important;
+    box-shadow: var(--mm-glow-strong) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.modal .modal-header,
+.modal .modal-footer {
+    background: rgba(255,255,255,.03) !important;
+    border-color: var(--mm-border) !important;
+    color: var(--mm-text) !important;
+}
+
+.modal .modal-body {
+    background: transparent !important;
+    color: var(--mm-text) !important
+}
+
+    .modal .modal-title,
+    .modal .modal-body,
+    .modal .modal-body * {
+        color: var(--mm-text) !important
+    }
+
+.modal .btn-close {
+    filter: invert(1) brightness(2) !important;
+    opacity: .9;
+}
+
+    .modal .btn-close:hover {
+        opacity: 1
+    }
+
+.modal table.table,
+.modal table.table * {
+    color: #fff !important
+}
+
+    .modal table.table thead th {
+        background: rgba(255,255,255,.06) !important;
+        border-color: rgba(255,255,255,.10) !important;
+    }
+
+    .modal table.table tbody tr:nth-child(odd) {
+        background: rgba(255,255,255,.03) !important;
+    }
+
+    .modal table.table td,
+    .modal table.table th {
+        border-color: rgba(255,255,255,.10) !important
+    }
+
+/* =========================================================
+   MAIN LAYOUT
+   ========================================================= */
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar {
+    background: rgba(7,19,38,.60);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-right: 1px solid rgba(255,255,255,.12);
+}
+
+.top-row {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: rgba(7,19,38,.70);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.topbar-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .65rem;
+    flex-wrap: wrap;
+}
+
+.barraNavegacao .topbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    height: 2.35rem;
+    padding: 0 .95rem;
+    border-radius: 999px;
+    color: var(--mm-text);
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 0 0 1px rgba(20,140,200,.10);
+    transition: transform .08s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+    .barraNavegacao .topbar-link:hover {
+        background: var(--mm-orange);
+        border-color: rgba(240,160,80,.65);
+        color: #fff;
+        box-shadow: 0 0 0 1px rgba(240,160,80,.35), 0 12px 28px rgba(0,0,0,.35);
+        transform: translateY(-1px);
+    }
+
+    .barraNavegacao .topbar-link.active {
+        background: var(--mm-orange);
+        border-color: rgba(240,160,80,.65);
+        color: #fff;
+    }
+
+.topbar-form {
+    margin: 0
+}
+
+.barraNavegacao .topbar-button {
+    cursor: pointer
+}
+
+.barraNavegacao .topbar-link .bi {
+    font-size: 1.1rem;
+    line-height: 1;
+    color: currentColor;
+}
+
+article.content {
+    padding-top: 1.25rem;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+@media (min-width:641px) {
+    .page {
+        flex-direction: row
+    }
+
+    .sidebar {
+        width: 260px;
+        flex: 0 0 260px;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+    }
+
+    .top-row {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .top-row, article {
+        padding-left: 2rem !important;
+        padding-right: 1.5rem !important;
+    }
+}
+
+/* =========================================================
+   NAVMENU
+   ========================================================= */
+.top-row.logo-area {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04);
+}
+
+.logo-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-left: 0 !important;
+}
+
+    .logo-area .container-fluid {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        background: transparent !important;
+    }
+
+.logo-span {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.logo-img {
+    max-height: 2.2rem;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.35));
+}
+
+.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 3.5rem;
+    height: 2.5rem;
+    position: absolute;
+    top: .5rem;
+    right: 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255,255,255,.08);
+}
+
+    .navbar-toggler:checked {
+        background-color: rgba(255,255,255,.16)
+    }
+
+.nav-scrollable {
+    display: none;
+    height: 100%;
+    padding: 12px 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: transparent;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block
+}
+
+.nav-item {
+    font-size: .95rem
+}
+
+    .nav-item:first-of-type {
+        padding-top: .75rem
+    }
+
+    .nav-item:last-of-type {
+        padding-bottom: .75rem
+    }
+
+    .nav-item .nav-link {
+        color: rgba(234,242,255,.90);
+        background: rgba(255,255,255,.05);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 16px;
+        height: 2.9rem;
+        padding: 0 .95rem;
+        margin: .35rem .35rem;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 0 0 1px rgba(20,140,200,.08);
+        transition: transform .10s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+        .nav-item .nav-link:hover {
+            background: rgba(20,140,200,.18);
+            border-color: rgba(20,140,200,.40);
+            box-shadow: 0 0 0 1px rgba(20,140,200,.35), 0 12px 28px rgba(0,0,0,.40);
+            transform: translateY(-1px);
+            color: #fff;
+            text-decoration: none;
+        }
+
+    .nav-item a.active {
+        background: var(--mm-orange);
+        border-color: rgba(240,160,80,.55);
+        color: #fff;
+        box-shadow: 0 0 0 1px rgba(240,160,80,.45), 0 14px 34px rgba(0,0,0,.45);
+    }
+
+    .nav-item .nav-link .bi {
+        font-size: 1.05rem;
+        line-height: 1;
+        color: currentColor;
+    }
+
+@media (min-width:641px) {
+    .navbar-toggler {
+        display: none
+    }
+
+    .nav-scrollable {
+        display: block;
+        height: calc(100vh - 3.5rem);
+        padding: 14px 10px;
+    }
+}

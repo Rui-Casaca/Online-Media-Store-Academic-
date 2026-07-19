@@ -1,0 +1,268 @@
+﻿@page "/categoria/edit"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Forms
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar Categoria</PageTitle>
+
+<h1 class="mb-3">Editar Categoria</h1>
+<hr />
+
+@if (Categoria is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else
+{
+    <div class="row">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert @statusClass" role="alert">
+                @errorMessage
+            </div>
+        }
+
+        <div class="col-md-6 col-lg-4">
+            <EditForm Model="Categoria" OnValidSubmit="UpdateCategoria">
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert" />
+
+                <div class="mb-3">
+                    <label class="form-label">Imagem</label>
+
+                    @{
+                        var src = GetCategoriaImageSrc();
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(src))
+                    {
+                        <div style="width:200px;height:200px;">
+                            <img id="imagePreview"
+                                 class="img-thumbnail mt-2"
+                                 alt=""
+                                 src="@src"
+                                 style="width:200px;height:200px;object-fit:cover;"
+                                 onerror="@ImgErrorJs" />
+
+                            <div class="img-thumbnail mt-2"
+                                 aria-hidden="true"
+                                 style="display:none;width:200px;height:200px;align-items:center;justify-content:center;">
+                                <i class="bi bi-image" style="font-size:3rem;opacity:.65;"></i>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="img-thumbnail mt-2"
+                             aria-hidden="true"
+                             style="display:flex;width:200px;height:200px;align-items:center;justify-content:center;">
+                            <i class="bi bi-image" style="font-size:3rem;opacity:.65;"></i>
+                        </div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Categoria</label>
+                    <InputText id="nome" @bind-Value="Categoria.Nome" class="form-control" />
+                    <ValidationMessage For="() => Categoria.Nome" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="ordem" class="form-label">Ordem</label>
+                    <InputNumber id="ordem" @bind-Value="Categoria.Ordem" class="form-control" />
+                    <ValidationMessage For="() => Categoria.Ordem" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="categoriaPai" class="form-label">Categoria Pai</label>
+                    <InputSelect id="categoriaPai" class="form-select" @bind-Value="Categoria.CategoriaPaiId">
+                        <option value="">-- Sem Categoria Pai (Raiz) --</option>
+                        @foreach (var cat in categoriasDisponiveis)
+                        {
+                            <option value="@cat.Id">@cat.Nome</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => Categoria.CategoriaPaiId" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="urlimagem" class="form-label">URL da imagem</label>
+                    <InputText id="urlimagem" @bind-Value="Categoria.UrlImagem" class="form-control" />
+                    <ValidationMessage For="() => Categoria.UrlImagem" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Upload de imagem</label>
+                    <InputFile OnChange="OnImageChange"
+                               class="form-control"
+                               accept="image/png,image/jpg,image/jpeg" />
+                </div>
+
+                <SaveButton />
+                <BackButton Href="/categoria" />
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private string? errorMessage;
+    private string statusClass = "alert-danger";
+
+    [SupplyParameterFromQuery] public int Id { get; set; }
+
+    public Categoria? Categoria { get; set; }
+
+    private List<Categoria> categoriasDisponiveis = new();
+
+    private string? urlImagemAnterior;
+    private byte[]? imagemAnterior;
+
+    private string? previewUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        Categoria = await db.Categorias
+            .Include(c => c.CategoriaPai)
+            .FirstOrDefaultAsync(c => c.Id == Id);
+
+        if (Categoria is null)
+        {
+            NavigationManager.NavigateTo("/categoria");
+            return;
+        }
+
+        urlImagemAnterior = Categoria.UrlImagem;
+        imagemAnterior = Categoria.Imagem;
+
+        if (Categoria.CategoriaPaiId.HasValue && Categoria.CategoriaPaiId.Value == Categoria.Id)
+            Categoria.CategoriaPaiId = null;
+
+        categoriasDisponiveis = await db.Categorias
+            .AsNoTracking()
+            .Where(c => c.Id != Categoria.Id)
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+    }
+
+    private string? GetCategoriaImageSrc()
+    {
+        if (!string.IsNullOrWhiteSpace(previewUrl))
+            return previewUrl;
+
+        if (Categoria?.Imagem is { Length: > 0 })
+        {
+            var mime = GuessMimeFromName(Categoria.UrlImagem);
+            return $"data:{mime};base64,{Convert.ToBase64String(Categoria.Imagem)}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(Categoria?.UrlImagem))
+            return Categoria!.UrlImagem;
+
+        return null;
+    }
+
+    private static string GuessMimeFromName(string? nameOrUrl)
+    {
+        if (string.IsNullOrWhiteSpace(nameOrUrl)) return "image/png";
+        var v = nameOrUrl.ToLowerInvariant();
+
+        if (v.EndsWith(".jpg") || v.EndsWith(".jpeg")) return "image/jpeg";
+        if (v.EndsWith(".webp")) return "image/webp";
+        if (v.EndsWith(".gif")) return "image/gif";
+        if (v.EndsWith(".svg")) return "image/svg+xml";
+
+        return "image/png";
+    }
+
+    private async Task OnImageChange(InputFileChangeEventArgs e)
+    {
+        errorMessage = null;
+
+        var file = e.File;
+        const long maxFileSize = 200 * 1024;
+
+        if (file.Size > maxFileSize)
+        {
+            errorMessage = "Erro: A imagem não pode exceder 200 KB.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (ext != ".jpg" && ext != ".jpeg" && ext != ".png")
+        {
+            errorMessage = "Erro: Tipo de imagem inválido. Apenas .jpg, .jpeg e .png são permitidos.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        using var ms = new MemoryStream();
+        await file.OpenReadStream(maxFileSize).CopyToAsync(ms);
+
+        Categoria!.Imagem = ms.ToArray();
+
+        if (string.IsNullOrWhiteSpace(Categoria.UrlImagem))
+            Categoria.UrlImagem = file.Name;
+
+        previewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(Categoria.Imagem)}";
+    }
+
+    public async Task UpdateCategoria()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        try
+        {
+            var nomeExistente = await db.Categorias
+                .AnyAsync(c => c.Nome!.ToLower() == Categoria!.Nome!.ToLower() && c.Id != Categoria.Id);
+
+            if (nomeExistente)
+            {
+                errorMessage = "Erro: Já existe uma categoria com o mesmo nome.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (Categoria!.CategoriaPaiId.HasValue && Categoria.CategoriaPaiId.Value == Categoria.Id)
+                Categoria.CategoriaPaiId = null;
+
+            if (Categoria.CategoriaPaiId.HasValue)
+            {
+                var paiExiste = await db.Categorias.AnyAsync(c => c.Id == Categoria.CategoriaPaiId.Value);
+                if (!paiExiste)
+                {
+                    errorMessage = "Erro: A Categoria Pai selecionada não é válida.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+            }
+
+            if (Categoria.UrlImagem is null)
+                Categoria.UrlImagem = urlImagemAnterior;
+
+            if (Categoria.Imagem is null)
+                Categoria.Imagem = imagemAnterior;
+
+            db.Attach(Categoria).State = EntityState.Modified;
+            await db.SaveChangesAsync();
+
+            NavigationManager.NavigateTo("/categoria");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            errorMessage = "Ocorreu um erro ao editar a Categoria. Tente novamente.";
+            statusClass = "alert-danger";
+        }
+    }
+}

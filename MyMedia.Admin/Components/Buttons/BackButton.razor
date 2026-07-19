@@ -1,0 +1,11 @@
+<a href="@Href" class="mm-btn mm-btn-back" title="@Title">
+    <i class="@IconClass"></i>
+    @Text
+</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = default!;
+    [Parameter] public string Text { get; set; } = "Recuar";
+    [Parameter] public string Title { get; set; } = "Recuar";
+    [Parameter] public string IconClass { get; set; } = "bi bi-arrow-left";
+}

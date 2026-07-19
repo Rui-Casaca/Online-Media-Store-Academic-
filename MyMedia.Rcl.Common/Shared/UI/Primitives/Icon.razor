@@ -1,0 +1,49 @@
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = default!;
+    [Parameter] public int Size { get; set; } = 22;
+    [Parameter] public string? Class { get; set; }
+}
+
+<span class="@Class" aria-hidden="true">
+    @switch ((Name ?? "").Trim().ToLowerInvariant())
+    {
+        case "search":
+            <svg viewBox="0 0 24 24" width="@Size" height="@Size">
+                <path fill="currentColor"
+                      d="M10 2a8 8 0 105.293 14.293l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z" />
+            </svg>
+            break;
+
+        case "grid":
+            <svg viewBox="0 0 24 24" width="@Size" height="@Size">
+                <path fill="currentColor"
+                      d="M3 5a2 2 0 012-2h5a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm2 0v5h5V5H5zm9-2h5a2 2 0 012 2v5a2 2 0 01-2 2h-5a2 2 0 01-2-2V5a2 2 0 012-2zm0 2v5h5V5h-5zM3 14a2 2 0 012-2h5a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5zm2 0v5h5v-5H5zm9-2h5a2 2 0 012 2v5a2 2 0 01-2 2h-5a2 2 0 01-2-2v-5a2 2 0 012-2zm0 2v5h5v-5h-5z" />
+            </svg>
+            break;
+
+        case "cart":
+            <svg viewBox="0 0 24 24" width="@Size" height="@Size">
+                <path fill="currentColor"
+                      d="M7 18a2 2 0 102 2 2 2 0 00-2-2zm10 0a2 2 0 102 2 2 2 0 00-2-2zM7.17 14h9.66a2 2 0 001.9-1.37l2.21-7.63A1 1 0 0019.97 3H6.21l-.3-1.2A1 1 0 004.94 1H2v2h2.13l2.22 8.9-.83 1.52A2 2 0 007.17 14zM6.42 5h12.2l-1.65 5.7H7.84L6.42 5z" />
+            </svg>
+            break;
+
+        case "user":
+            <svg viewBox="0 0 24 24" width="@Size" height="@Size">
+                <path fill="currentColor"
+                      d="M12 12a4 4 0 10-4-4 4 4 0 004 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+            </svg>
+            break;
+
+        case "box":
+            <svg viewBox="0 0 24 24" width="@Size" height="@Size">
+                <path fill="currentColor"
+                      d="M3 4h18v2H3V4zm2 4h14l-1 12H6L5 8zm5 2v8h2v-8h-2zm4 0v8h2v-8h-2z" />
+            </svg>
+            break;
+
+        default:
+            <span></span>
+            break;
+    }
+</span>

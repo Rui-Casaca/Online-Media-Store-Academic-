@@ -1,0 +1,49 @@
+﻿@page "/"
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>MyMedia - Gestão</PageTitle>
+
+<script>
+    window.mmHomeScroll = {
+      lock: () => document.body.style.overflow = "hidden",
+      unlock: () => document.body.style.overflow = ""
+    };
+</script>
+
+<div class="home-hero">
+    <img src="/img/Fundo/MyMEDIA_Background.png"
+         alt="MyMEDIA"
+         class="home-hero-img" />
+</div>
+
+@code {
+    private bool _locked;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("mmHomeScroll.lock");
+                _locked = true;
+            }
+            catch (InvalidOperationException)
+            {}
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_locked) return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("mmHomeScroll.unlock");
+        }
+        catch (InvalidOperationException)
+        {}
+    }
+}
+

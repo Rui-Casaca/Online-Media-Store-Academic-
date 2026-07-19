@@ -1,0 +1,192 @@
+@page "/user"
+@page "/perfil"
+
+@inject IApiService ApiService
+
+<PageTitle>Perfil</PageTitle>
+
+<div class="mm-page">
+    <PageHeader Title="Perfil"
+                Subtitle="Atualiza os teus dados e mantém a tua conta organizada." />
+
+    <StatusAlert Message="@mensagemErro" CssClass="alert-danger" />
+    <StatusAlert Message="@(!string.IsNullOrWhiteSpace(mensagemErro) ? null : mensagemSucesso)" CssClass="alert-success" />
+
+    @if (utilizador == null)
+    {
+        <div class="mm-card p-4">
+            <div class="text-muted">A carregar os teus dados...</div>
+        </div>
+    }
+    else
+    {
+        <div class="mm-profile-grid">
+            <div class="card">
+                <div class="card-header">Dados pessoais</div>
+                <div class="card-body">
+                    <EditForm Model="@utilizador" OnValidSubmit="@UpdateDados">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="mm-grid-2">
+                            <div>
+                                <label class="form-label">Nome</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Nome" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Apelido</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Apelido" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Email</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Email" readonly />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Telemóvel</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Telemovel" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">NIF</label>
+                                <InputNumber class="form-control" @bind-Value="utilizador.NIF" />
+                            </div>
+                        </div>
+
+                        <hr class="mm-sep" />
+
+                        <h3 class="mm-subtitle">Morada</h3>
+
+                        <div class="mm-grid-2">
+                            <div>
+                                <label class="form-label">Rua</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Rua" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Localidade</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Localidade1" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Complemento</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Localidade2" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Cidade</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Cidade" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Código Postal</label>
+                                <InputText class="form-control" @bind-Value="utilizador.CodigoPostal" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">País</label>
+                                <InputText class="form-control" @bind-Value="utilizador.Pais" />
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                                @(isBusy ? "A guardar..." : "Guardar alterações")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Estado da conta</div>
+                <div class="card-body">
+                    <div class="mm-kv">
+                        <div class="mm-k">Estado</div>
+                        <div class="mm-v">@utilizador.Estado</div>
+                    </div>
+
+                    <div class="mm-kv">
+                        <div class="mm-k">Data de registo</div>
+                        <div class="mm-v">@utilizador.DataRegisto.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</div>
+                    </div>
+
+                    <div class="mm-hint">
+                        Se tiveres problemas com o acesso, confirma o teu email e volta a tentar.
+                    </div>
+
+                    <div class="mt-3">
+                        <a class="btn btn-outline-primary w-100" href="/encomendas">Ver encomendas</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private UtilizadorDTO? utilizador;
+
+    private string? mensagemErro;
+    private string? mensagemSucesso;
+
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await ApiService.ObterDadosUtilizadorAsync();
+            if (response.Data != null)
+            {
+                utilizador = response.Data;
+            }
+            else
+            {
+                mensagemErro = response.ErrorMessage ?? "Não foi possível carregar os dados do utilizador.";
+            }
+        }
+        catch
+        {
+            mensagemErro = "Erro ao carregar os dados do utilizador.";
+        }
+    }
+
+    private async Task UpdateDados()
+    {
+        mensagemErro = null;
+        mensagemSucesso = null;
+
+        if (utilizador == null)
+        {
+            mensagemErro = "Sem dados para guardar.";
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            var response = await ApiService.EditarDadosUtilizadorAsync(utilizador);
+
+            if (response.Data)
+            {
+                mensagemSucesso = "Dados guardados com sucesso!";
+            }
+            else
+            {
+                mensagemErro = response.ErrorMessage ?? "Erro ao guardar os dados.";
+            }
+        }
+        catch
+        {
+            mensagemErro = "Erro ao guardar os dados.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

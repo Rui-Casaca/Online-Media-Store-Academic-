@@ -1,0 +1,247 @@
+@implements IDisposable
+
+@inject NavigationManager Nav
+@inject IUserSessionService UserSessionService
+@inject IFavoritosTemporariosServices FavoritosTemporariosService
+@inject ICarrinhosComprasTemporarioServices CarrinhoComprasTemporarioService
+
+<header class="mm-header">
+    <div class="mm-container mm-header-inner">
+        <a class="mm-brand" href="/" title="MyMEDIA">
+            <img class="mm-brand-logo"
+                 src="_content/MyMedia.Rcl.Common/img/Logo/MyMEDIA_Logo3.png"
+                 alt="MyMEDIA" />
+        </a>
+
+        <nav class="mm-actions">
+
+            <!-- 1) Catálogo -->
+            <NavLink href="/categorias" class="btn btn-outline-primary btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Catálogo">
+                <span class="mm-ico" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2 2h2v2H2V2zm3 0h2v2H5V2zm3 0h2v2H8V2zm3 0h2v2h-2V2zM2 5h2v2H2V5zm3 0h2v2H5V5zm3 0h2v2H8V5zm3 0h2v2h-2V5zM2 8h2v2H2V8zm3 0h2v2H5V8zm3 0h2v2H8V8zm3 0h2v2h-2V8zM2 11h2v2H2v-2zm3 0h2v2H5v-2zm3 0h2v2H8v-2zm3 0h2v2h-2v-2z" />
+                    </svg>
+                </span>
+                <span class="mm-action-text">Catálogo</span>
+            </NavLink>
+
+            @if (!isFornecedor)
+            {
+                <!-- 2) Favoritos -->
+                <HeaderLinks ShowFavoritos="true"
+                             ShowCarrinho="false"
+                             ShowEncomendas="false"
+                             ShowFornecedor="false"
+                             Small="true"
+                             FavoritosCount="@favoritosCount" />
+            }
+
+            <!-- 3) Entrar (cliente) separado -->
+            @if (!isLoggedIn)
+            {
+                <!-- Fornecedor separado -->
+                <NavLink href="/login-fornecedor" class="btn btn-warning btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Fornecedor">
+                    <span class="mm-ico" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8.186.113a.5.5 0 0 0-.372 0L1.846 2.5 8 5.384 14.154 2.5 8.186.113zM15 3.383l-6.5 3.05v7.36l6.5-3.25V3.383zM7.5 13.793v-7.36L1 3.383v7.16l6.5 3.25z" />
+                        </svg>
+                    </span>
+                    <span class="mm-action-text">Fornecedor</span>
+                </NavLink>
+
+                <NavLink href="/login" class="btn btn-outline-primary btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Entrar">
+                    <span class="mm-ico" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 1 0V12h6V4H7v1.5a.5.5 0 0 1-1 0v-2z" />
+                            <path fill-rule="evenodd" d="M.146 8.354a.5.5 0 0 1 0-.708l2-2a.5.5 0 1 1 .708.708L1.707 7.5H9.5a.5.5 0 0 1 0 1H1.707l1.147 1.146a.5.5 0 0 1-.708.708l-2-2z" />
+                        </svg>
+                    </span>
+                    <span class="mm-action-text">Entrar</span>
+                </NavLink>
+            }
+            else
+            {
+                @if (isFornecedor)
+                {
+                    <!-- Fornecedor logado -->
+                    <NavLink href="/fornecedor/produtos" class="btn btn-warning btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Produtos">
+                        <span class="mm-ico" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8.186.113a.5.5 0 0 0-.372 0L1.846 2.5 8 5.384 14.154 2.5 8.186.113zM15 3.383l-6.5 3.05v7.36l6.5-3.25V3.383zM7.5 13.793v-7.36L1 3.383v7.16l6.5 3.25z" />
+                            </svg>
+                        </span>
+                        <span class="mm-action-text">Produtos</span>
+                    </NavLink>
+
+                    <!-- Histórico de Vendas -->
+                    <NavLink href="/fornecedor/vendas" class="btn btn-outline-warning btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Vendas">
+                        <span class="mm-ico" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v13.086a.5.5 0 0 1-.757.429L12 14.101l-1.743.914a.5.5 0 0 1-.514 0L8 14.101l-1.743.914a.5.5 0 0 1-.514 0L4 14.101l-1.743.914A.5.5 0 0 1 1.5 14.586V1.5zM3 3h10v1H3V3zm0 2h10v1H3V5zm0 2h6v1H3V7z" />
+                            </svg>
+                        </span>
+                        <span class="mm-action-text">Vendas</span>
+                    </NavLink>
+                }
+                else
+                {
+                    <!-- Cliente logado: substitui o atalho de Fornecedor por Encomendas (mesmo look + SVG) -->
+                    <NavLink href="/encomendas" class="btn btn-warning btn-sm mm-navbtn" Match="NavLinkMatch.Prefix" title="Encomendas">
+                        <span class="mm-ico" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8.186.113a.5.5 0 0 0-.372 0L1.846 2.5 8 5.384 14.154 2.5 8.186.113zM15 3.383l-6.5 3.05v7.36l6.5-3.25V3.383zM7.5 13.793v-7.36L1 3.383v7.16l6.5 3.25z" />
+                            </svg>
+                        </span>
+                        <span class="mm-action-text">Encomendas</span>
+                    </NavLink>
+                }
+
+                <!-- ? PERFIL (à direita do sair) -->
+                <NavLink href="@(isFornecedor ? "/perfil-fornecedor" : "/perfil-cliente")"
+                         class="btn btn-outline-primary btn-sm mm-navbtn"
+                         Match="NavLinkMatch.Prefix"
+                         title="Perfil">
+                    <span class="mm-ico" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                            <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10c3.195 0 4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
+                        </svg>
+                    </span>
+                    <span class="mm-action-text">Perfil</span>
+                </NavLink>
+
+                <!-- Sempre que logado: Sair -->
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm mm-navbtn"
+                        title="Sair"
+                        disabled="@logoutBusy"
+                        @onclick="DoLogout">
+                    <span class="mm-ico" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M10 15.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0V14H14V2h-3.5v2a.5.5 0 0 1-1 0V1a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 15.5 2v12A1.5 1.5 0 0 1 14 15.5h-4z" />
+                            <path fill-rule="evenodd" d="M1.146 8.354a.5.5 0 0 1 0-.708l2-2a.5.5 0 1 1 .708.708L2.707 7.5H10.5a.5.5 0 0 1 0 1H2.707l1.147 1.146a.5.5 0 0 1-.708.708l-2-2z" />
+                        </svg>
+                    </span>
+                    <span class="mm-action-text">Sair</span>
+                </button>
+            }
+
+            <!-- 4) Carrinho -->
+            @if (!isFornecedor)
+            {
+                <HeaderLinks ShowFavoritos="false"
+                             ShowCarrinho="true"
+                             ShowEncomendas="false"
+                             ShowFornecedor="false"
+                             Small="true"
+                             CarrinhoCount="@carrinhoCount" />
+            }
+
+        </nav>
+    </div>
+</header>
+
+@code {
+    private bool isLoggedIn;
+    private bool isFornecedor;
+    private bool logoutBusy;
+
+    private int carrinhoCount;
+    private int favoritosCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        UserSessionService.AuthStateChanged += OnAuthStateChanged;
+
+        CarrinhoComprasTemporarioService.OnChange += OnBadgesChanged;
+        FavoritosTemporariosService.OnChange += OnBadgesChanged; 
+
+        await RefreshAuthState();
+        await RefreshBadges();
+    }
+
+    private bool _refreshingBadges;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await RefreshAuthState();
+            StateHasChanged();
+        });
+    }
+
+    private void OnBadgesChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_refreshingBadges) return; 
+            _refreshingBadges = true;
+            try
+            {
+                await RefreshBadges();
+                StateHasChanged();
+            }
+            finally
+            {
+                _refreshingBadges = false;
+            }
+        });
+    }
+
+
+    private async Task RefreshAuthState()
+    {
+        isLoggedIn = await UserSessionService.IsUserLoggedIn();
+        isFornecedor = await UserSessionService.IsFornecedorAsync();
+    }
+
+    private async Task DoLogout()
+    {
+        if (logoutBusy) return;
+        logoutBusy = true;
+
+        try
+        {
+            await FavoritosTemporariosService.LimparProdutosFavoritos();
+            await CarrinhoComprasTemporarioService.RestoreCarrinhoDesatualizado();
+            await UserSessionService.Logout();
+
+            isLoggedIn = false;
+            isFornecedor = false;
+            await InvokeAsync(StateHasChanged);
+
+            Nav.NavigateTo("/");
+        }
+        finally
+        {
+            logoutBusy = false;
+        }
+    }
+
+    private async void OnAuthStateChanged()
+    {
+        await RefreshAuthState();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        UserSessionService.AuthStateChanged -= OnAuthStateChanged;
+
+        CarrinhoComprasTemporarioService.OnChange -= OnBadgesChanged;
+        FavoritosTemporariosService.OnChange -= OnBadgesChanged; 
+    }
+
+    private async Task RefreshBadges()
+    {
+        var carrinho = await CarrinhoComprasTemporarioService.GetProdutosCarrinho();
+        carrinhoCount = Convert.ToInt32(carrinho.Sum(i => i.Quantidade)); 
+
+        var favs = await FavoritosTemporariosService.GetProdutosFavoritos();
+        favoritosCount = favs.Count();
+    }
+
+}

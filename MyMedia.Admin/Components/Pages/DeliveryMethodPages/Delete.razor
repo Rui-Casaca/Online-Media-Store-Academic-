@@ -1,0 +1,99 @@
+﻿@page "/modoentregas/delete"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Apagar</PageTitle>
+
+<h1>Apagar Modo de Entrega</h1>
+
+<hr />
+
+@if (modoentrega is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else
+{
+    <dl class="row">
+        <dt class="col-sm-2">Nome</dt>
+        <dd class="col-sm-10">@modoentrega.Nome</dd>
+
+        <dt class="col-sm-2">Detalhe</dt>
+        <dd class="col-sm-10">@modoentrega.Detalhe</dd>
+    </dl>
+
+    <EditForm method="post"
+              Model="modoentrega"
+              OnValidSubmit="DeleteModoEntrega"
+              FormName="delete"
+              Enhance>
+
+        @if (!string.IsNullOrEmpty(statusMessage))
+        {
+            <div class="alert @statusClass" role="alert">
+                @statusMessage
+            </div>
+        }
+
+       <DeleteSubmitButton Disabled="@(modoentrega is null)" />
+       <BackButton Href="/modoentregas" />
+
+    </EditForm>
+}
+
+@code {
+
+    private string statusMessage = string.Empty;
+    private string statusClass = string.Empty;
+
+    private ModoEntrega? modoentrega;
+
+    [SupplyParameterFromQuery]
+    public int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        modoentrega = await context.ModosEntrega
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (modoentrega is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    public async Task DeleteModoEntrega()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var associadoAProdutos = await context.Produtos
+            .AnyAsync(p => p.ModoEntregaId == modoentrega!.Id);
+
+        if (associadoAProdutos)
+        {
+            statusMessage = "Não é possível apagar o Modo de Entrega porque está associado a Produtos.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        try
+        {
+            context.ModosEntrega.Remove(modoentrega!);
+            await context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao apagar modo de entrega: {ex.Message}");
+            statusMessage = "Ocorreu um erro ao apagar o modo de entrega. Tente novamente.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        NavigationManager.NavigateTo("/modoentregas");
+    }
+}

@@ -1,0 +1,171 @@
+@page "/registaruser"
+@page "/registar"
+
+
+@inject NavigationManager Nav
+@inject IApiService ApiServices
+
+<PageTitle>Criar conta</PageTitle>
+
+<div class="mm-auth">
+    <div class="mm-auth-card mm-auth-card-wide">
+        <div class="mm-auth-header">
+            <h1>Criar conta</h1>
+            <p>Registo rápido para começares a comprar e acompanhar as tuas encomendas.</p>
+        </div>
+
+        <div class="mm-auth-body">
+            @if (!string.IsNullOrWhiteSpace(feedback))
+            {
+                <div class="alert @(feedbackOk ? "alert-success" : "alert-danger")" role="alert">
+                    @feedback
+                </div>
+            }
+
+            <EditForm Model="@Utilizador" OnValidSubmit="@AddUser" FormName="register-client">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mm-form-sections">
+                    <div class="mm-form-section">
+                        <h3 class="mm-form-title">Conta</h3>
+
+                        <div class="mm-grid-2">
+                            <div>
+                                <label class="form-label">Nome</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Nome" />
+                                <ValidationMessage For="() => Utilizador.Nome" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Apelido</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Apelido" />
+                                <ValidationMessage For="() => Utilizador.Apelido" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Email</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Email" autocomplete="email" />
+                                <ValidationMessage For="() => Utilizador.Email" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Telemóvel</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Telemovel" autocomplete="tel" />
+                                <ValidationMessage For="() => Utilizador.Telemovel" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Password</label>
+                                <InputText type="password" class="form-control" @bind-Value="Utilizador.Password" autocomplete="new-password" />
+                                <ValidationMessage For="() => Utilizador.Password" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Confirmar Password</label>
+                                <InputText type="password" class="form-control" @bind-Value="Utilizador.ConfirmPassword" autocomplete="new-password" />
+                                <ValidationMessage For="() => Utilizador.ConfirmPassword" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">NIF</label>
+                                <InputNumber class="form-control" @bind-Value="Utilizador.NIF" />
+                                <ValidationMessage For="() => Utilizador.NIF" class="text-danger" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mm-form-section">
+                        <h3 class="mm-form-title">Morada</h3>
+
+                        <div class="mm-grid-2">
+                            <div>
+                                <label class="form-label">Rua</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Rua" />
+                                <ValidationMessage For="() => Utilizador.Rua" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Localidade</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Localidade" />
+                                <ValidationMessage For="() => Utilizador.Localidade" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Código Postal</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.CodigoPostal" />
+                                <ValidationMessage For="() => Utilizador.CodigoPostal" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">Cidade</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Cidade" />
+                                <ValidationMessage For="() => Utilizador.Cidade" class="text-danger" />
+                            </div>
+
+                            <div>
+                                <label class="form-label">País</label>
+                                <InputText class="form-control" @bind-Value="Utilizador.Pais" />
+                                <ValidationMessage For="() => Utilizador.Pais" class="text-danger" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mm-auth-actions">
+                    <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                        @(isBusy ? "A criar..." : "Criar conta")
+                    </button>
+                    <a class="btn btn-outline-primary" href="/login">Já tenho conta</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterUserFormModel Utilizador { get; set; } = new();
+
+    private string? feedback;
+    private bool feedbackOk;
+    private bool isBusy;
+
+    private async Task AddUser()
+    {
+        isBusy = true;
+        feedback = null;
+
+        var registerModel = new RegisterModel
+        {
+            Nome = Utilizador.Nome,
+            Apelido = Utilizador.Apelido,
+            Email = Utilizador.Email,
+            Password = Utilizador.Password,
+            ConfirmPassword = Utilizador.ConfirmPassword,
+            NIF = Utilizador.NIF,
+            Telemovel = Utilizador.Telemovel,
+            Rua = Utilizador.Rua,
+            Localidade = Utilizador.Localidade,
+            CodigoPostal = Utilizador.CodigoPostal,
+            Cidade = Utilizador.Cidade,
+            Pais = Utilizador.Pais
+        };
+
+        var result = await ApiServices.RegistarUtilizador(registerModel);
+
+        if (result.Success && result.Data == true)
+        {
+            feedbackOk = true;
+            feedback = "Conta criada! Agora podes fazer login.";
+            await Task.Delay(900);
+            Nav.NavigateTo("/login");
+        }
+        else
+        {
+            feedbackOk = false;
+            feedback = result.ErrorMessage ?? "Dados de registo inválidos.";
+        }
+
+        isBusy = false;
+    }
+}

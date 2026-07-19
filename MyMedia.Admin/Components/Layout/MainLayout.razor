@@ -1,0 +1,88 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@inject ILogger<MainLayout> Logger
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row barraNavegacao px-4">
+            <div class="topbar-actions">
+                <AuthorizeView>
+                    <Authorized>
+                        <NavLink class="topbar-link" href="Account/Manage">
+                            <i class="bi bi-person-circle"></i>
+                            <span class="topbar-text">@context.User.Identity?.Name</span>
+                        </NavLink>
+
+                        <form class="topbar-form" action="Account/Logout" method="post">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                            <button type="submit" class="topbar-link topbar-button" title="Logout">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span class="topbar-text">Logout</span>
+                            </button>
+                        </form>
+                    </Authorized>
+
+                    <NotAuthorized>
+                        <NavLink class="topbar-link" href="Account/Login">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span class="topbar-text">Login</span>
+                        </NavLink>
+
+                        <NavLink class="topbar-link" href="Account/Register">
+                            <i class="bi bi-person-plus"></i>
+                            <span class="topbar-text">Registar</span>
+                        </NavLink>
+                    </NotAuthorized>
+                </AuthorizeView>
+
+                <NavLink class="topbar-link" href="/sobre">
+                    <i class="bi bi-info-circle"></i>
+                    <span class="topbar-text">Sobre</span>
+                </NavLink>
+            </div>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    Ocorreu um erro.
+    <a href="" class="reload">A Recarregar dados</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+
+        Logger.LogInformation("[MainLayout] Layout inicializado URL: {Url}", currentUrl);
+        Console.WriteLine($"[MainLayout] Layout inicializado URL: {currentUrl}");
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        Logger.LogInformation("[MainLayout] Navegação -> {Url}", currentUrl);
+        Console.WriteLine($"[MainLayout] Navegação -> {currentUrl}");
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

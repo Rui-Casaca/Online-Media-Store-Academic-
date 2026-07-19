@@ -1,0 +1,493 @@
+﻿@page "/produtos"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario + "," + Roles.Fornecedor)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthStateProvider
+@inject UserManager<ApplicationUser> UserManager
+
+@using Microsoft.EntityFrameworkCore
+
+@implements IAsyncDisposable
+
+<PageTitle>Lista de Produtos</PageTitle>
+
+<h1>Lista de Produtos</h1>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="alert @statusClass" role="alert">
+        @statusMessage
+    </div>
+}
+
+<SmartFilters Type="FilterType.Produtos"
+              Title="Filtros de Produtos"
+              Model="filtros"
+              CategoriasOptions="selCategorias.Select(c => c.Nome)"
+              ModosEntregaOptions="selModosEntrega.Select(m => m.Nome)"
+              OnApply="AplicarFiltros"
+              OnClear="LimparFiltros"
+              IdPrefix="produtos" />
+
+@if (HasItems)
+{
+    <PageSizeSelector Pagination="estadoPaginacao"
+                      Profile="PageSizeProfile.Compact"
+                      Label="Itens por página" />
+}
+
+<div class="mm-grid-shell mm-grid-shell--min">
+    @if (!HasItems)
+    {
+        <div class="mm-empty">
+            <div>
+                <div class="fw-semibold">Ainda não existem Produtos.</div>
+                <div class="mt-1">Quando existirem, vão aparecer aqui.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <QuickGrid @key="gridKey"
+                   Items="@produtosQueryable"
+                   @ref="refgrid"
+                   Pagination="@estadoPaginacao"
+                   TableClass="tabelasQuickGrid">
+
+            <TemplateColumn Title="Imagem" Context="produto">
+                @if (TryGetProdutoImageSrc(produto, out var src))
+                {
+                    <img class="img-thumbnail mt-2"
+                         alt=""
+                         src="@src"
+                         style="width:100px;height:100px;object-fit:cover;"
+                         onerror="@ImgErrorJs" />
+
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:none;width:100px;height:100px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.55;"></i>
+                    </div>
+                }
+                else
+                {
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:flex;width:100px;height:100px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.55;"></i>
+                    </div>
+                }
+            </TemplateColumn>
+
+            <PropertyColumn Property="produto => produto.Nome" Sortable="true">
+                <ColumnOptions>
+                    <div class="input-group input-group-sm"
+                         @onmousedown:stopPropagation="true"
+                         @onclick:stopPropagation="true">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search"
+                               class="form-control"
+                               placeholder="Nome Produto"
+                               @bind-value="pesquisa"
+                               @bind-value:event="oninput" />
+                    </div>
+                </ColumnOptions>
+            </PropertyColumn>
+
+            <PropertyColumn Title="Detalhe" Property="produto => produto.Detalhe" Sortable="true" />
+
+            <TemplateColumn Title="Tipo" Context="produto" Sortable="true">
+                @(produto.ParaAluguer ? "Aluguer" : "Venda")
+            </TemplateColumn>
+
+            <TemplateColumn Title="Preço Base" Context="produto" Sortable="true">
+                @Eur(produto.PrecoBase)
+            </TemplateColumn>
+
+            <TemplateColumn Title="Percentagem" Context="produto" Sortable="true">
+                @if (canValidarProdutos)
+                {
+                    <div class="input-group input-group-sm" style="width:140px;">
+                        <InputNumber class="form-control"
+                                     @bind-Value="produto.PercentagemPlataforma"
+                                     step="0.01"
+                                     min="0"
+                                     max="100" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                }
+                else
+                {
+                    <span>@Percent(produto.PercentagemPlataforma)</span>
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Title="Preço Final" Context="produto">
+                @Eur(produto.PrecoFinal)
+            </TemplateColumn>
+
+            <TemplateColumn Title="Em stock" Context="produto" Sortable="true">
+                @IntNoDecimals(produto.EmStock)
+            </TemplateColumn>
+
+            <TemplateColumn Title="Disponível" Context="produto" Sortable="true">
+                <span>@(produto.Disponivel ? "Sim" : "Não")</span>
+            </TemplateColumn>
+
+            <PropertyColumn Title="Categoria" Property="produto => produto.Categoria.Nome" Sortable="true" />
+
+            <TemplateColumn Title="Modo de Entrega" Context="produto" Sortable="true">
+                @if (produto.ModoEntrega is not null)
+                {
+                    <span>@produto.ModoEntrega.Nome</span>
+                }
+                else
+                {
+                    <span>-</span>
+                }
+            </TemplateColumn>
+
+            <PropertyColumn Title="Origem" Property="produto => produto.Origem" Sortable="true" />
+
+            <TemplateColumn Title="Fornecedor" Context="produto">
+                @if (produto.Fornecedor is not null)
+                {
+                    <span>@($"{produto.Fornecedor.Nome} {produto.Fornecedor.Apelido}")</span>
+                }
+                else
+                {
+                    <span>-</span>
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Title="Estado" Context="produto" Sortable="true">
+                @if (canValidarProdutos)
+                {
+                    <InputSelect class="form-select form-select-sm w-auto"
+                                 style="min-width:160px;"
+                                 @bind-Value="produto.Estado">
+                        <option value="@EstadoProduto.Inactivo">@EstadoProduto.Inactivo</option>
+                        <option value="@EstadoProduto.Activo">@EstadoProduto.Activo</option>
+                    </InputSelect>
+                }
+                else
+                {
+                    <span>@produto.Estado</span>
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Title="Validar" Context="produto">
+                @if (canValidarProdutos)
+                {
+                    <button class="btn btn-primary btn-sm"
+                            title="Validar / Guardar"
+                            @onclick="() => ValidarProduto(produto)">
+                        <i class="bi bi-check2-circle"></i>
+                        Validar
+                    </button>
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Title="Ações" Context="produto">
+                <div class="mm-actions">
+                    <a title="Editar" href="@($"/produtos/edit?id={produto.Id}")" class="me-2">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <a title="Detalhes" href="@($"/produtos/details?id={produto.Id}")" class="me-2">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a title="Apagar" href="@($"/produtos/delete?id={produto.Id}")">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </TemplateColumn>
+
+        </QuickGrid>
+
+        <div class="card-footer mt-2">
+            <Paginator State="@estadoPaginacao" />
+        </div>
+    }
+</div>
+
+@code {
+    private static string Eur(decimal value) => $"€ {value:0.00}";
+    private static string Eur(decimal? value) => value is null ? "€ 0.00" : $"€ {value.Value:0.00}";
+    private static string Percent(decimal? value) => value is null ? "Por validar" : $"{value.Value:0.##} %";
+    private static string IntNoDecimals(decimal value) => decimal.Truncate(value).ToString("0");
+
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private string statusMessage = string.Empty;
+    private string statusClass = "alert-danger";
+
+    private bool canValidarProdutos = false;
+
+    private readonly FilterModel filtros = new();
+
+    private List<Categoria> selCategorias = new();
+    private List<ModoEntrega> selModosEntrega = new();
+
+    private QuickGrid<Produto>? refgrid;
+    private PaginationState estadoPaginacao = new() { ItemsPerPage = 5 };
+
+    private List<Produto> produtosList = new();
+    private IQueryable<Produto> produtosQueryable = Enumerable.Empty<Produto>().AsQueryable();
+
+    private bool HasItems => produtosQueryable?.Any() ?? false;
+
+    private Guid gridKey = Guid.NewGuid();
+    private void TouchGrid() => gridKey = Guid.NewGuid();
+
+    private string _pesquisa = string.Empty;
+
+    private string pesquisa
+    {
+        get => _pesquisa;
+        set
+        {
+            _pesquisa = value ?? string.Empty;
+            AtualizarProdutosQueryable();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var principal = authState.User;
+
+        canValidarProdutos = principal.IsInRole(Roles.Administrador) || principal.IsInRole(Roles.Funcionario);
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        selCategorias = await db.Categorias
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+
+        selModosEntrega = await db.ModosEntrega
+            .OrderBy(m => m.Nome)
+            .ToListAsync();
+
+        await CarregaProdutos();
+        AtualizarProdutosQueryable();
+    }
+
+    private static bool TryGetProdutoImageSrc(Produto p, out string src)
+    {
+        src = string.Empty;
+
+        if (p.Imagem is { Length: > 0 })
+        {
+            src = $"data:image/*;base64,{Convert.ToBase64String(p.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.UrlImagem))
+        {
+            var u = p.UrlImagem!.Trim();
+            if (!u.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("/"))
+            {
+                u = "/" + u;
+            }
+
+            src = u;
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task CarregaProdutos()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        IQueryable<Produto> query = db.Produtos
+            .AsNoTracking()
+            .Where(p => !p.ApenasListagem)
+            .Select(p => new Produto
+            {
+                Id = p.Id,
+                Nome = p.Nome,
+                Detalhe = p.Detalhe,
+                Origem = p.Origem,
+
+                UrlImagem = p.UrlImagem,
+                Imagem = p.Imagem,
+
+                PrecoBase = p.PrecoBase,
+                PercentagemPlataforma = p.PercentagemPlataforma,
+                EmStock = p.EmStock,
+                Disponivel = p.Disponivel,
+                Estado = p.Estado,
+                Promocao = p.Promocao,
+                MaisVendido = p.MaisVendido,
+
+                ParaAluguer = p.ParaAluguer,
+
+                CategoriaId = p.CategoriaId,
+                Categoria = new Categoria { Nome = p.Categoria.Nome },
+
+                ModoEntregaId = p.ModoEntregaId,
+                ModoEntrega = p.ModoEntrega == null ? null : new ModoEntrega { Nome = p.ModoEntrega.Nome },
+
+                FornecedorId = p.FornecedorId,
+                Fornecedor = new ApplicationUser
+                {
+                    Id = p.Fornecedor.Id,
+                    Nome = p.Fornecedor.Nome,
+                    Apelido = p.Fornecedor.Apelido
+                }
+            });
+
+        if (user.IsInRole(Roles.Fornecedor))
+        {
+            var appUser = await UserManager.GetUserAsync(user);
+            if (appUser is not null)
+                query = query.Where(p => p.FornecedorId == appUser.Id);
+        }
+
+        produtosList = await query
+            .OrderBy(x => x.Categoria!.Nome)
+            .ThenBy(x => x.Nome)
+            .ToListAsync();
+    }
+
+    private void AtualizarProdutosQueryable()
+    {
+        IEnumerable<Produto> query = produtosList;
+
+        if (!string.IsNullOrWhiteSpace(_pesquisa))
+        {
+            query = query.Where(p =>
+                !string.IsNullOrWhiteSpace(p.Nome) &&
+                p.Nome.Contains(_pesquisa, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrEmpty(filtros.NomeProduto))
+        {
+            query = query.Where(p =>
+                !string.IsNullOrEmpty(p.Nome) &&
+                p.Nome.Contains(filtros.NomeProduto, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrEmpty(filtros.Categoria))
+            query = query.Where(p => p.Categoria != null && p.Categoria.Nome == filtros.Categoria);
+
+        if (!string.IsNullOrEmpty(filtros.ModoEntrega))
+            query = query.Where(p => p.ModoEntrega != null && p.ModoEntrega.Nome == filtros.ModoEntrega);
+
+        if (!string.IsNullOrEmpty(filtros.EstadoProduto))
+            query = query.Where(p => p.Estado.ToString() == filtros.EstadoProduto);
+
+        if (!string.IsNullOrEmpty(filtros.Disponivel))
+        {
+            var want = filtros.Disponivel.Trim().ToLowerInvariant();
+            query = query.Where(p => p.Disponivel.ToString().ToLowerInvariant() == want);
+        }
+
+        if (!string.IsNullOrEmpty(filtros.Origem))
+            query = query.Where(p => !string.IsNullOrEmpty(p.Origem) &&
+                                     p.Origem.Contains(filtros.Origem, StringComparison.OrdinalIgnoreCase));
+
+        produtosQueryable = query.AsQueryable();
+    }
+
+    private void AplicarFiltros()
+    {
+        AtualizarProdutosQueryable();
+        TouchGrid();
+    }
+
+    private void LimparFiltros()
+    {
+        filtros.ClearAll();
+        AtualizarProdutosQueryable();
+        TouchGrid();
+    }
+
+    private async Task ValidarProduto(Produto produtoUi)
+    {
+        try
+        {
+            if (!canValidarProdutos)
+            {
+                statusMessage = "Erro: Sem permissões para validar produtos.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (produtoUi.Estado == EstadoProduto.Activo)
+            {
+                if (produtoUi.PercentagemPlataforma is null)
+                {
+                    statusMessage = "Erro: Para ativar o produto, defina a percentagem da plataforma.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+
+                if (produtoUi.PercentagemPlataforma < 0 || produtoUi.PercentagemPlataforma > 100)
+                {
+                    statusMessage = "Erro: Percentagem inválida (0 a 100).";
+                    statusClass = "alert-danger";
+                    return;
+                }
+            }
+
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            var produtoDb = await db.Produtos.FirstOrDefaultAsync(p => p.Id == produtoUi.Id);
+            if (produtoDb is null)
+            {
+                statusMessage = "Erro: Produto não encontrado.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            produtoDb.Estado = produtoUi.Estado;
+            produtoDb.PercentagemPlataforma = produtoUi.PercentagemPlataforma;
+
+            await db.SaveChangesAsync();
+
+            var local = produtosList.FirstOrDefault(p => p.Id == produtoUi.Id);
+            if (local is not null)
+            {
+                local.Estado = produtoUi.Estado;
+                local.PercentagemPlataforma = produtoUi.PercentagemPlataforma;
+            }
+
+            statusMessage = "Produto validado/atualizado com sucesso.";
+            statusClass = "alert-success";
+
+            AtualizarProdutosQueryable();
+            TouchGrid();
+
+            if (refgrid is not null)
+                await refgrid.RefreshDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ValidarProduto] {ex.Message}");
+            statusMessage = "Erro ao validar produto.";
+            statusClass = "alert-danger";
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+}

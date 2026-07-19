@@ -1,0 +1,199 @@
+@inject IApiService ApiServices
+@inject ICarrinhosComprasTemporarioServices CarrinhoTemporario
+@inject IFavoritosTemporariosServices FavoritosTemporariosService
+@inject IUserSessionService UserSession
+@inject IJSRuntime JS
+
+@if (!string.IsNullOrWhiteSpace(msg))
+{
+    <div class="alert alert-warning mb-2">@msg</div>
+}
+
+<div class="mm-carousel">
+    <button type="button" class="mm-carousel-arrow left"
+            aria-label="Anterior"
+            @onclick="() => ScrollBy(-1)">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <div class="mm-carousel-viewport d-flex gap-3 overflow-auto pb-2"
+         style="scroll-snap-type:x mandatory;"
+         @ref="viewportRef">
+
+        @if (isLoading)
+        {
+            <div class="mm-muted small">A carregar produtos…</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="alert alert-danger mb-0">@error</div>
+        }
+        else if (produtos.Count == 0)
+        {
+            <div class="alert alert-warning mb-0">Sem produtos para esta categoria.</div>
+        }
+        else
+        {
+            @foreach (var prod in produtos)
+            {
+                <div class="card-mymedia p-3"
+                     style="min-width:260px; max-width:280px; scroll-snap-align:start;">
+
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="mm-pill" title="@(prod.ParaAluguer ? "Produto para aluguer" : "Produto para venda")">
+                            <i class="bi @(prod.ParaAluguer ? "bi-clock" : "bi-bag")"></i>
+                            @(prod.ParaAluguer ? "Aluguer" : "Venda")
+                        </span>
+
+                        <button type="button"
+                                class="btn btn-outline-primary btn-sm"
+                                title="Adicionar aos favoritos"
+                                @onclick="() => AdicionarAosFavoritos(prod)">
+                            <i class="bi bi-heart"></i>
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-primary btn-sm"
+                                title="Adicionar ao carrinho"
+                                @onclick="() => AdicionarAoCarrinho(prod)">
+                            <i class="bi bi-cart-plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="mb-2">
+                        <img class="w-100 rounded border"
+                             style="height:240px; object-fit:cover;"
+                             src="@GetProductImageSrc(prod)"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+                        <div class="rounded border bg-light"
+                             style="height:240px; display:none; align-items:center; justify-content:center;">
+                            <img class="w-100 h-100"
+                                 style="object-fit:cover;"
+                                 src="@DefaultPlaceholderDataUrl" />
+                        </div>
+                    </div>
+
+                    <div class="fw-bold">@prod.Nome</div>
+
+                    @if (!string.IsNullOrWhiteSpace(prod.Detalhe))
+                    {
+                        <div class="small mm-muted mt-1">@prod.Detalhe</div>
+                    }
+
+                <div class="mt-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">
+                        @(prod.Preco.HasValue
+                                            ? $"{prod.Preco.Value.ToString("C", CultureInfo.GetCultureInfo("pt-PT"))}{(prod.ParaAluguer ? " / dia" : "")}"
+                                            : "")
+                </span>
+            </div>
+        </div>
+                }
+        }
+    </div>
+
+    <button type="button" class="mm-carousel-arrow right"
+            aria-label="Seguinte"
+            @onclick="() => ScrollBy(1)">
+        <i class="bi bi-chevron-right"></i>
+    </button>
+</div>
+
+@code {
+    [Parameter] public int CategoriaId { get; set; }
+
+    private readonly List<ProdutoDTO> produtos = new();
+    private bool isLoading;
+    private string? error;
+    private string? msg;
+
+    private ElementReference viewportRef;
+    private bool _dragReady;
+
+    private const string DefaultPlaceholderDataUrl =
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NjAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNTYwIDMyMCI+CjxyZWN0IHdpZHRoPSI1NjAiIGhlaWdodD0iMzIwIiBmaWxsPSIjZjJmNWY5Ii8+CjxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSIyNzIiIHJ4PSIxNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjY2JkNWUxIiAvPgo8cGF0aCBkPSJNMjAwIDIxMmwgNDQtNTQgNDYgNjAgMzAtMzggNjAgNzhIMTYweiIgZmlsbD0iI2UyZThmMCIvPgo8Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMzIiIHI9IjIyIiBmaWxsPSIjZTI4ZWYwIi8+Cjx0ZXh0IHg9IjI4MCIgeT0iMjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgc3R5bGU9ImZvbnQtd2VpZ2h0OjUwMDsiIGZpbGw9IiM2NDc0OGIiPlNlbSBpbWFnZW08L3RleHQ+Cjwvc3ZnPg==";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        error = null;
+        msg = null;
+
+        try
+        {
+            var lista = await ApiServices.GetProdutosEspecificos("categoria", CategoriaId)
+                        ?? new List<ProdutoDTO>();
+
+            produtos.Clear();
+            produtos.AddRange(lista.OrderBy(p => p.Nome));
+        }
+        catch (Exception ex)
+        {
+            error = $"Erro ao carregar produtos: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_dragReady)
+        {
+            _dragReady = true;
+            try { await JS.InvokeVoidAsync("myMediaCarousel.enableDrag", viewportRef); } catch { }
+        }
+    }
+
+    private async Task ScrollBy(int direction)
+    {
+        try { await JS.InvokeVoidAsync("myMediaCarousel.scrollBy", viewportRef, 320 * direction); } catch { }
+    }
+
+    private async Task AdicionarAosFavoritos(ProdutoDTO prod)
+        => await FavoritosTemporariosService.AdicionarFavoritoServico(prod.Id, ApiServices, UserSession);
+
+    private async Task AdicionarAoCarrinho(ProdutoDTO prod)
+    {
+        try
+        {
+            var item = new ItemCarrinhoDTO { ProdutoId = prod.Id, Quantidade = 1 };
+            await CarrinhoTemporario.AdicionarProdutoCarrinho(ApiServices, UserSession, item);
+        }
+        catch (Exception ex)
+        {
+            msg = $"Erro ao adicionar ao carrinho: {ex.Message}";
+        }
+    }
+
+    private string GetProductImageSrc(ProdutoDTO prod)
+    {
+        if (prod.Imagem != null && prod.Imagem.Length > 0)
+        {
+            var mime = GuessMimeFromUrl(prod.UrlImagem);
+            return $"data:{mime};base64,{Convert.ToBase64String(prod.Imagem)}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(prod.UrlImagem))
+            return prod.UrlImagem;
+
+        return DefaultPlaceholderDataUrl;
+    }
+
+    private static string GuessMimeFromUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return "image/png";
+
+        var u = url.ToLowerInvariant();
+
+        if (u.EndsWith(".jpg") || u.EndsWith(".jpeg")) return "image/jpeg";
+        if (u.EndsWith(".webp")) return "image/webp";
+        if (u.EndsWith(".gif")) return "image/gif";
+        if (u.EndsWith(".svg")) return "image/svg+xml";
+
+        return "image/png";
+    }
+}

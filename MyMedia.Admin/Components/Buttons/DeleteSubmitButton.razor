@@ -1,0 +1,24 @@
+<button type="submit"
+        class="mm-btn mm-btn-delete"
+        disabled="@Disabled"
+        title="@Title"
+        onclick="@OnClick">
+    <i class="@IconClass"></i>
+    @Text
+</button>
+
+@code {
+    [Parameter] public string Text { get; set; } = "Apagar";
+    [Parameter] public string Title { get; set; } = "Apagar";
+    [Parameter] public string IconClass { get; set; } = "bi bi-trash";
+    [Parameter] public bool Disabled { get; set; } = false;
+
+    [Parameter] public bool Confirm { get; set; } = true;
+    [Parameter] public string ConfirmMessage { get; set; } = "Tem a certeza que deseja apagar este registo?";
+
+    private string? OnClick =>
+        Confirm ? $"return confirm('{EscapeJsString(ConfirmMessage)}');" : null;
+
+    private static string EscapeJsString(string s)
+        => (s ?? string.Empty).Replace("\\", "\\\\").Replace("'", "\\'");
+}

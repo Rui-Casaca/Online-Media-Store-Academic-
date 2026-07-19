@@ -1,0 +1,67 @@
+@page "/privacidade"
+<PageTitle>Privacidade</PageTitle>
+
+<div class="mm-container mm-page">
+    <header class="mm-page-header">
+        <h1>Política de privacidade</h1>
+        <p>
+            O MyMEDIA é um projeto académico. Esta página explica que dados são usados no funcionamento do marketplace e porquê.
+        </p>
+    </header>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="mb-2">1) Que dados podemos tratar</h5>
+            <ul class="mb-3">
+                <li><strong>Conta e perfil:</strong> nome, apelido, email, telemóvel, NIF e morada (quando fornecidos).</li>
+                <li><strong>Autenticação:</strong> tokens de sessão (JWT no consumo Frontend?API) para aceder a operações protegidas.</li>
+                <li><strong>Operações do marketplace:</strong> carrinho, favoritos, encomendas e respetivos itens/quantidades.</li>
+                <li><strong>Dados técnicos mínimos:</strong> informação necessária para o correto funcionamento e diagnóstico (ex.: mensagens de erro).</li>
+            </ul>
+
+            <h5 class="mb-2">2) Finalidades</h5>
+            <ul class="mb-3">
+                <li><strong>Autenticação e autorização:</strong> garantir que cada perfil (Cliente/Fornecedor) acede apenas ao que lhe compete.</li>
+                <li><strong>Operação do marketplace:</strong> permitir carrinho/favoritos, criação de encomendas e histórico.</li>
+                <li><strong>Validação administrativa:</strong> suportar o fluxo de fornecedor/produtos pendentes e respetiva ativação.</li>
+            </ul>
+
+            <h5 class="mb-2">3) Como é feita a segurança</h5>
+            <ul class="mb-3">
+                <li><strong>Frontend?API:</strong> autenticação com JWT Bearer em endpoints protegidos.</li>
+                <li><strong>Controlo de acesso:</strong> endpoints condicionados por roles (Cliente/Fornecedor) e, quando aplicável, por estado (ativo/pendente).</li>
+                <li><strong>Backoffice:</strong> autenticação interna baseada em Identity (cookies).</li>
+            </ul>
+
+            <h5 class="mb-2">4) Onde os dados são guardados</h5>
+            <p class="mb-3">
+                A solução usa uma única base de dados local (SQL Server LocalDB) partilhada pelas aplicações do projeto,
+                com dados de demonstração para avaliação.
+            </p>
+
+            <h5 class="mb-2">5) Partilha de dados</h5>
+            <p class="mb-3">
+                Não existe objetivo de monetização nem venda de dados. A informação é usada apenas para executar e demonstrar
+                as funcionalidades no contexto académico.
+            </p>
+
+            <h5 class="mb-2">6) Retenção</h5>
+            <p class="mb-3">
+                Os dados são mantidos apenas pelo tempo necessário à execução, demonstração e avaliação do projeto, podendo ser
+                reinicializados/repovoados por seed para testes.
+            </p>
+
+            <h5 class="mb-2">7) Os teus direitos</h5>
+            <ul class="mb-3">
+                <li>Pedir correção de dados do perfil.</li>
+                <li>Solicitar esclarecimentos sobre os dados usados no projeto.</li>
+                <li>Em contexto académico, pode ser necessário manter dados mínimos para evidência de testes/avaliação.</li>
+            </ul>
+
+            <h5 class="mb-2">8) Contacto</h5>
+            <p class="mb-0">
+                Para questões de privacidade, contacta os autores do projeto (Rui Casaca / Davi Gama).
+            </p>
+        </div>
+    </div>
+</div>

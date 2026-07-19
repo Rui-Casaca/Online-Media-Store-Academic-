@@ -1,0 +1,24 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    @if (ShowPageSizeChooser)
+    {
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted">@ItemsPerPageLabel</span>
+            <select class="form-select w-auto" @bind="Pagination.ItemsPerPage">
+                @foreach (var n in ItemsPerPageOptions)
+                {
+                    <option value="@n">@n</option>
+                }
+            </select>
+        </div>
+    }
+
+    <Paginator State="@Pagination" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PaginationState Pagination { get; set; } = default!;
+
+    [Parameter] public bool ShowPageSizeChooser { get; set; } = true;
+    [Parameter] public string ItemsPerPageLabel { get; set; } = "Itens por página:";
+    [Parameter] public int[] ItemsPerPageOptions { get; set; } = new[] { 5, 10, 20 };
+}

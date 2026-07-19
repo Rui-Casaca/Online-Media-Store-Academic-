@@ -1,0 +1,163 @@
+@inject IApiService ApiServices
+@inject IJSRuntime JS
+
+<div class="mm-carousel">
+    <button type="button" class="mm-carousel-arrow left"
+            aria-label="Anterior"
+            @onclick="() => ScrollBy(-1)">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <div class="mm-carousel-viewport" @ref="viewportRef">
+        @if (isLoading)
+        {
+            <div class="mm-carousel-empty">A carregar categorias…</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="mm-carousel-empty mm-error">@error</div>
+        }
+        else if (categorias.Count == 0)
+        {
+            <div class="mm-carousel-empty">Sem categorias para mostrar.</div>
+        }
+        else
+        {
+            <div class="mm-carousel-track">
+                @foreach (var categoria in categorias)
+                {
+                    var isSelected = SelectedCategoriaId.HasValue && SelectedCategoriaId.Value == categoria.Id;
+
+                    <button type="button"
+                            class="mm-tile @(isSelected ? "selected" : "")"
+                            @onclick="() => SelecionarCategoria(categoria)">
+                        <div class="mm-tile-media">
+                            @if (TryGetImageSrc(categoria, out var src))
+                            {
+                                <img alt=""
+                                     src="@src"
+                                     onerror="@ImgErrorJs"
+                                     style="width:100%;height:100%;object-fit:cover;" />
+
+                                <div aria-hidden="true"
+                                     style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">
+                                    <img alt=""
+                                         src="@DefaultPlaceholderDataUrl"
+                                         style="width:100%;height:100%;object-fit:cover;" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div aria-hidden="true"
+                                     style="display:flex; width:100%; height:100%; align-items:center; justify-content:center;">
+                                    <img alt=""
+                                         src="@DefaultPlaceholderDataUrl"
+                                         style="width:100%;height:100%;object-fit:cover;" />
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mm-tile-title">@categoria.Nome</div>
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <button type="button" class="mm-carousel-arrow right"
+            aria-label="Seguinte"
+            @onclick="() => ScrollBy(1)">
+        <i class="bi bi-chevron-right"></i>
+    </button>
+</div>
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private const string DefaultPlaceholderDataUrl =
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NjAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNTYwIDMyMCI+CjxyZWN0IHdpZHRoPSI1NjAiIGhlaWdodD0iMzIwIiBmaWxsPSIjZjJmNWY5Ii8+CjxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSIyNzIiIHJ4PSIxNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjY2JkNWUxIiAvPgo8cGF0aCBkPSJNMjAwIDIxMmwgNDQtNTQgNDYgNjAgMzAtMzggNjAgNzhIMTYweiIgZmlsbD0iI2UyZThmMCIvPgo8Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMzIiIHI9IjIyIiBmaWxsPSIjZTI4ZWYwIi8+Cjx0ZXh0IHg9IjI4MCIgeT0iMjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgc3R5bGU9ImZvbnQtd2VpZ2h0OjUwMDsiIGZpbGw9IiM2NDc0OGIiPlNlbSBpbWFnZW08L3RleHQ+Cjwvc3ZnPg==";
+
+    private readonly List<CategoriaDTO> categorias = new();
+    private bool isLoading;
+    private string? error;
+    private ElementReference viewportRef;
+
+    private bool _dragReady;
+
+    [Parameter] public EventCallback<(int id, string nome)> OnCategoriaSelecionada { get; set; }
+    [Parameter] public int? SelectedCategoriaId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        error = null;
+
+        try
+        {
+            var todas = await ApiServices.GetCategorias() ?? new List<CategoriaDTO>();
+            categorias.Clear();
+            categorias.AddRange(todas.Where(c => c.CategoriaPaiId is null).OrderBy(c => c.Nome));
+        }
+        catch (Exception ex)
+        {
+            error = $"Erro ao carregar categorias: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_dragReady)
+        {
+            _dragReady = true;
+            try { await JS.InvokeVoidAsync("myMediaCarousel.enableDrag", viewportRef); } catch { }
+        }
+    }
+
+    private bool TryGetImageSrc(CategoriaDTO c, out string src)
+    {
+        src = string.Empty;
+
+        if (c.Imagem is { Length: > 0 })
+        {
+            var mime = GuessMimeFromUrl(c.UrlImagem);
+            src = $"data:{mime};base64,{Convert.ToBase64String(c.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(c.UrlImagem))
+        {
+            src = c.UrlImagem!;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static string GuessMimeFromUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return "image/png";
+
+        var u = url.ToLowerInvariant();
+
+        if (u.EndsWith(".jpg") || u.EndsWith(".jpeg")) return "image/jpeg";
+        if (u.EndsWith(".webp")) return "image/webp";
+        if (u.EndsWith(".gif")) return "image/gif";
+        if (u.EndsWith(".svg")) return "image/svg+xml";
+
+        return "image/png";
+    }
+
+    private async Task SelecionarCategoria(CategoriaDTO cat)
+        => await OnCategoriaSelecionada.InvokeAsync((cat.Id, cat.Nome));
+
+    private async Task ScrollBy(int direction)
+    {
+        try { await JS.InvokeVoidAsync("myMediaCarousel.scrollBy", viewportRef, 320 * direction); } catch { }
+    }
+}

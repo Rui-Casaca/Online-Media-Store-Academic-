@@ -1,0 +1,108 @@
+{
+  "Version": 1,
+  "Hash": "Wpw9le95JLF8QljiH8WWiE+Jo0f0AsjuExVypO1pJBc=",
+  "Source": "MyMedia.Rcl.Products",
+  "BasePath": "_content/MyMedia.Rcl.Products",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [
+    {
+      "Identity": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.ApiClient\\MyMedia.Rcl.ApiClient.csproj",
+      "Version": 2,
+      "Source": "MyMedia.Rcl.ApiClient",
+      "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
+      "AdditionalPublishProperties": "",
+      "AdditionalPublishPropertiesToRemove": "TargetFramework;RuntimeIdentifier;SelfContained",
+      "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
+      "AdditionalBuildProperties": "",
+      "AdditionalBuildPropertiesToRemove": "TargetFramework;RuntimeIdentifier;SelfContained"
+    }
+  ],
+  "DiscoveryPatterns": [
+    {
+      "Name": "MyMedia.Rcl.Products\\wwwroot",
+      "Source": "MyMedia.Rcl.Products",
+      "ContentRoot": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\",
+      "BasePath": "_content/MyMedia.Rcl.Products",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "SourceId": "MyMedia.Rcl.Products",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\",
+      "BasePath": "_content/MyMedia.Rcl.Products",
+      "RelativePath": "bootstrap/bootstrap.min.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Identity": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "SourceId": "MyMedia.Rcl.Products",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\",
+      "BasePath": "_content/MyMedia.Rcl.Products",
+      "RelativePath": "bootstrap/bootstrap.min.css.map",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Identity": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\css\\app.css",
+      "SourceId": "MyMedia.Rcl.Products",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\",
+      "BasePath": "_content/MyMedia.Rcl.Products",
+      "RelativePath": "css/app.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\app.css"
+    },
+    {
+      "Identity": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\js\\mymedia-carousel.js",
+      "SourceId": "MyMedia.Rcl.Products",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Rcl.Products\\wwwroot\\",
+      "BasePath": "_content/MyMedia.Rcl.Products",
+      "RelativePath": "js/mymedia-carousel.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\mymedia-carousel.js"
+    }
+  ]
+}

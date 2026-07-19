@@ -1,0 +1,65 @@
+﻿@* =========================================================
+   .NET Base / Infra
+   ========================================================= *@
+@using System
+@using System.IO
+@using System.Globalization
+@using System.Net.Http
+@using System.Net.Http.Json
+
+@* =========================================================
+   Blazor / ASP.NET Core
+   ========================================================= *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+@* =========================================================
+   MyMedia — RCL Common (Base / Shared)
+   ========================================================= *@
+@using MyMedia.Rcl.Common.Shared
+
+@* =========================================================
+   MyMedia — RCL Common (Layout / Navigation)
+   ========================================================= *@
+@using MyMedia.Rcl.Common.Shared.AppShell
+@using MyMedia.Rcl.Common.Shared.Navigation
+
+@* =========================================================
+   MyMedia — RCL Common (UI / Components)
+   ========================================================= *@
+@using MyMedia.Rcl.Common.Shared.UI
+@using MyMedia.Rcl.Common.Shared.UI.Primitives
+@using MyMedia.Rcl.Common.Shared.UI.Badges
+@using MyMedia.Rcl.Common.Shared.UI.Media
+@using MyMedia.Rcl.Common.Shared.Filtering
+@using MyMedia.Rcl.Common.Shared.DataDisplay
+@using MyMedia.Rcl.Common.Shared.Overlays
+
+@* =========================================================
+   MyMedia — API Client (DTOs)
+   ========================================================= *@
+@using MyMedia.Rcl.ApiClient
+@using MyMedia.Rcl.ApiClient.Data.Enums
+@using MyMedia.Rcl.ApiClient.DTO
+@using MyMedia.Rcl.ApiClient.DTO.Auth
+@using MyMedia.Rcl.ApiClient.DTO.Shared
+@using MyMedia.Rcl.ApiClient.DTO.Views
+
+@* =========================================================
+   MyMedia — API Client (Services)
+   ========================================================= *@
+@using MyMedia.Rcl.ApiClient.Services
+@using MyMedia.Rcl.ApiClient.Services.Core
+@using MyMedia.Rcl.ApiClient.Services.Sessao
+@using MyMedia.Rcl.ApiClient.Services.Carrinho
+@using MyMedia.Rcl.ApiClient.Services.Favoritos
+
+@* =========================================================
+   MyMedia — Products (Components)
+   ========================================================= *@
+@using MyMedia.Rcl.Products.Components.Products

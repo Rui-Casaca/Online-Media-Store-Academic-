@@ -1,0 +1,560 @@
+@page "/carrinho"
+
+@implements IDisposable
+
+<PageTitle>Carrinho</PageTitle>
+
+<div class="mm-page">
+    <PageHeader Title="Página do Carrinho"
+                Subtitle="Revê itens, ajusta quantidades e finaliza a tua encomenda." />
+
+    <StatusAlert Message="@mensagemErro" CssClass="alert-danger" />
+
+    <SmartFilters Type="FilterType.ClientCart"
+                  Model="@filtros"
+                  CategoriasOptions="@selCategorias"
+                  ModosEntregaOptions="@selModoEntrega"
+                  OnApply="AplicarFiltros"
+                  OnClear="LimparFiltros"
+                  Title="Filtros do Carrinho"
+                  ApplyText="Aplicar Filtros"
+                  ClearText="Limpar"
+                  IdPrefix="cart" />
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h4>Total no Carrinho: @Euro(totalCarrinho)</h4>
+        </div>
+        <div class="col-md-6 text-end">
+            @if (!estaLogado)
+            {
+                <span class="text-danger">É necessário estar logado para encomendar.</span>
+            }
+            else if (estadoUtilizador == null)
+            {
+                <span class="text-danger">Erro ao verificar o estado do utilizador.</span>
+            }
+            else if (estadoUtilizador.IsActive)
+            {
+                @if (carrinhoQueryable.Any())
+                {
+                    <button class="btn btn-primary" @onclick="AbrirModalEncomenda">
+                        Encomendar
+                    </button>
+                }
+                else
+                {
+                    <span class="text-danger">O carrinho está vazio.</span>
+                }
+            }
+            else
+            {
+                <span class="text-danger">O utilizador não está ativo. Não é possível encomendar.</span>
+            }
+        </div>
+    </div>
+
+    <QuickGrid Items="@carrinhoQueryable" @ref="refgrid" Pagination="@pagination" TableClass="quickgrid">
+        <TemplateColumn Title="Imagem" Context="produto">
+            <MediaThumb Bytes="produto.Imagem"
+                        Url="produto.UrlImagem"
+                        Width="100"
+                        Height="100"
+                        Class="img-thumbnail"
+                        Alt="" />
+        </TemplateColumn>
+
+        <PropertyColumn Title="Nome" Property="produto => produto.Nome" Sortable="true" />
+        <PropertyColumn Title="Detalhes" Property="produto => produto.Detalhe" Sortable="true" />
+
+        <TemplateColumn Title="Modo Entrega" Context="produto" Sortable="true">
+            @(produto.modoEntrega != null ? produto.modoEntrega.Nome : "Indefinido")
+        </TemplateColumn>
+
+        <TemplateColumn Title="Categoria" Context="produto" Sortable="true">
+            @(produto.categoria != null ? produto.categoria.Nome : "Sem Categoria")
+        </TemplateColumn>
+
+        <TemplateColumn Title="Preço" Context="produto" Sortable="true">
+            @Euro(produto.Preco)
+        </TemplateColumn>
+
+        <PropertyColumn Title="Quantidade" Property="produto => produto.QtdNoCarrinho" Sortable="true" />
+
+        <TemplateColumn Title="Disponível" Context="produto" Sortable="true">
+            @(produto.Disponivel ? "Sim" : "Não")
+        </TemplateColumn>
+
+        <TemplateColumn Title="Ações" Context="produto">
+            <div class="mm-cart-actions">
+                <button type="button"
+                        class="mm-iconbtn"
+                        title="Diminuir"
+                        @onclick="() => DecrementarQuantidade(produto)">
+                    <i class="bi bi-dash-lg"></i>
+                </button>
+
+                <span class="mm-qty">@produto.QtdNoCarrinho</span>
+
+                <button type="button"
+                        class="mm-iconbtn primary"
+                        title="Aumentar"
+                        @onclick="() => IncrementarQuantidade(produto)">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+
+                <button class="btn btn-danger btn-sm" @onclick="() => RemoverDoCarrinho(produto)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </TemplateColumn>
+    </QuickGrid>
+
+    <div class="card-footer">
+        <GridFooter Pagination="@pagination"
+                    ItemsPerPageLabel="Produtos por página:"
+                    ItemsPerPageOptions="new[] { 5, 10 }" />
+    </div>
+
+    @* ===== Modal: Finalizar Encomenda ===== *@
+    <AppModal IsOpen="@mostrarModalEncomenda"
+              Title="Finalizar Encomenda"
+              OnClose="FecharModalEncomenda"
+              DialogClass="modal-lg">
+
+        <ChildContent>
+            <EditForm id="encomendaForm"
+                      Model="moradaEnvio"
+                      OnValidSubmit="SubmeterEncomenda"
+                      OnInvalidSubmit="HandleInvalidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <p>Lista de produtos a encomendar:</p>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Qtd</th>
+                            <th>Preço Un.</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in carrinhoQueryable)
+                        {
+                            <tr>
+                                <td>@item.Nome</td>
+                                <td>@item.QtdNoCarrinho</td>
+                                <td>@((item.Preco ?? 0m).ToString("C", CultureInfo.GetCultureInfo("pt-PT")))</td>
+                                <td>@(((item.Preco ?? 0m) * item.QtdNoCarrinho).ToString("C", CultureInfo.GetCultureInfo("pt-PT")))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <p><strong>Total:</strong> @Euro(totalCarrinho)</p>
+
+                <h5>Morada para Envio:</h5>
+                <div class="mb-3">
+                    <label class="form-label">Rua</label>
+                    <InputText class="form-control" @bind-Value="moradaEnvio.Rua" />
+                    <ValidationMessage For="@(() => moradaEnvio.Rua)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Localidade</label>
+                    <InputText class="form-control" @bind-Value="moradaEnvio.Localidade1" />
+                    <ValidationMessage For="@(() => moradaEnvio.Localidade1)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cidade</label>
+                    <InputText class="form-control" @bind-Value="moradaEnvio.Cidade" />
+                    <ValidationMessage For="@(() => moradaEnvio.Cidade)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Código Postal</label>
+                    <InputText class="form-control" @bind-Value="moradaEnvio.CodigoPostal" />
+                    <ValidationMessage For="@(() => moradaEnvio.CodigoPostal)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">País</label>
+                    <InputText class="form-control" @bind-Value="moradaEnvio.Pais" />
+                    <ValidationMessage For="@(() => moradaEnvio.Pais)" />
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <Footer>
+            <button class="btn btn-secondary" type="button" @onclick="FecharModalEncomenda">Cancelar</button>
+            <button class="btn btn-primary" type="submit" form="encomendaForm">Confirmar Encomenda</button>
+        </Footer>
+    </AppModal>
+
+    @* ===== Modal: Pagamento ===== *@
+    <AppModal IsOpen="@mostrarModalPagamento"
+              Title="Pagamento da Encomenda"
+              OnClose="FecharModalPagamento"
+              DialogClass="modal-lg">
+
+        <ChildContent>
+            <p>Proceda ao Pagamento da Encomenda</p>
+        </ChildContent>
+
+        <Footer>
+            <button class="btn btn-secondary" @onclick="FecharModalPagamento">Fechar</button>
+            <button class="btn btn-success" @onclick="PagarEncomenda">Pagar</button>
+        </Footer>
+    </AppModal>
+    @* ===== Modal: Aviso (Stock / Validação) ===== *@
+    <AppModal IsOpen="@mostrarModalAviso"
+              Title="@tituloModalAviso"
+              OnClose="FecharModalAviso">
+
+        <ChildContent>
+            <div class="alert alert-warning mb-0">
+                @mensagemModalAviso
+            </div>
+        </ChildContent>
+
+        <Footer>
+            <button class="btn btn-primary" @onclick="FecharModalAviso">OK</button>
+        </Footer>
+    </AppModal>
+</div>
+
+@code {
+    private static readonly CultureInfo PtPt = CultureInfo.GetCultureInfo("pt-PT");
+
+    private static string Euro(decimal? value)
+        => (value ?? 0m).ToString("C2", PtPt);
+
+    private string mensagemErro = string.Empty;
+    private bool estaLogado;
+    private bool _updatingQty;
+    private bool _refreshingCarrinho;
+
+    private bool mostrarModalAviso = false;
+    private string tituloModalAviso = "Aviso";
+    private string mensagemModalAviso = string.Empty;
+
+    [Inject] public IUserSessionService _userSessionService { get; set; } = default!;
+    [Inject] public IApiService _apiServices { get; set; } = default!;
+    [Inject] public ICarrinhosComprasTemporarioServices _carrinhoTemporarioService { get; set; } = default!;
+    [Inject] public NavigationManager Nav { get; set; } = default!;
+
+    private bool mostrarModalEncomenda = false;
+    private decimal totalCarrinho = 0;
+    private UtilizadorDTO? utilizador;
+    private MoradaDTO moradaEnvio = new();
+    private bool mostrarModalPagamento = false;
+    private int encomendaIdParaPagar = 0;
+
+    private FilterModel filtros = new();
+
+    private PaginationState pagination = new PaginationState { ItemsPerPage = 5 };
+    private QuickGrid<ProdutoDTO>? refgrid;
+
+    private IQueryable<ProdutoDTO> carrinhoQueryable = Enumerable.Empty<ProdutoDTO>().AsQueryable();
+    private List<ProdutoDTO> carrinhoBase = new();
+
+    private List<string> selCategorias = new();
+    private List<string> selModoEntrega = new();
+    private UtilizadorEstadoDTO? estadoUtilizador = null;
+
+    private bool _loadedAfterRender;
+
+    protected override async Task OnInitializedAsync()
+    {
+        estaLogado = await _userSessionService.IsUserLoggedIn();
+
+        _carrinhoTemporarioService.OnChange += OnCarrinhoChanged;
+
+        if (estaLogado)
+        {
+            await AtualizarEstadoUtilizador();
+
+            var response = await _apiServices.ObterDadosUtilizadorAsync();
+            if (response.Data != null) utilizador = response.Data;
+        }
+    }
+
+    private void AbrirModalAviso(string titulo, string mensagem)
+    {
+        tituloModalAviso = titulo;
+        mensagemModalAviso = mensagem;
+        mostrarModalAviso = true;
+        StateHasChanged();
+    }
+
+    private void FecharModalAviso()
+    {
+        mostrarModalAviso = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_loadedAfterRender)
+        {
+            _loadedAfterRender = true;
+            await AtualizarCarrinho();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void OnCarrinhoChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_refreshingCarrinho) return;
+            _refreshingCarrinho = true;
+
+            try
+            {
+                await AtualizarCarrinho();
+                StateHasChanged();
+            }
+            finally
+            {
+                _refreshingCarrinho = false;
+            }
+        });
+    }
+
+    public void Dispose()
+    {
+        _carrinhoTemporarioService.OnChange -= OnCarrinhoChanged;
+    }
+
+    private void AtualizarFiltros(List<ProdutoDTO> carrinhoList)
+    {
+        selCategorias = carrinhoList
+            .Select(f => f.categoria?.Nome ?? "Sem Categoria")
+            .Distinct()
+            .ToList();
+
+        selModoEntrega = carrinhoList
+            .Select(f => f.modoEntrega?.Nome ?? "Indefinido")
+            .Distinct()
+            .ToList();
+    }
+
+    private void AplicarFiltros()
+    {
+        var query = carrinhoBase.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtros.Nome))
+            query = query.Where(f => f.Nome != null &&
+                                     f.Nome.Contains(filtros.Nome, StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(filtros.Categoria))
+            query = query.Where(f => ((f.categoria != null ? f.categoria.Nome : "Sem Categoria") == filtros.Categoria));
+
+        if (!string.IsNullOrWhiteSpace(filtros.ModoEntrega))
+            query = query.Where(f => ((f.modoEntrega != null ? f.modoEntrega.Nome : "Indefinido") == filtros.ModoEntrega));
+
+        carrinhoQueryable = query;
+        CalcularTotalCarrinho();
+    }
+
+    private void LimparFiltros()
+    {
+        // SmartFilters já faz filtros.ClearAll() internamente ao clicar em “Limpar”
+        carrinhoQueryable = carrinhoBase.AsQueryable();
+        CalcularTotalCarrinho();
+    }
+
+    private async Task IncrementarQuantidade(ProdutoDTO produto)
+    {
+        try
+        {
+            mensagemErro = string.Empty;
+
+            if (!produto.Disponivel || produto.QtdEmStock <= 0)
+            {
+                mensagemErro = "Produto indisponível.";
+                AbrirModalAviso("Produto indisponível", mensagemErro);
+                return;
+            }
+
+            if (produto.QtdNoCarrinho + 1 > produto.QtdEmStock)
+            {
+                mensagemErro = $"Não é possível adicionar mais unidades. Stock disponível: {produto.QtdEmStock}.";
+                AbrirModalAviso("Stock insuficiente", mensagemErro);
+                return;
+            }
+
+            await _carrinhoTemporarioService.IncrementarQuantidade(_apiServices, _userSessionService, produto.Id);
+            await AtualizarCarrinho();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = $"Erro a incrementar quantidade: {ex.Message}";
+            AbrirModalAviso("Erro", mensagemErro);
+        }
+    }
+
+    private async Task DecrementarQuantidade(ProdutoDTO produto)
+    {
+        try
+        {
+            mensagemErro = string.Empty;
+
+            if (produto.QtdNoCarrinho > 1)
+                await _carrinhoTemporarioService.DecrementarQuantidade(_apiServices, _userSessionService, produto.Id);
+            else
+                await _carrinhoTemporarioService.RemoveProdutoCarrinhoPorId(_apiServices, _userSessionService, produto.Id);
+
+            await AtualizarCarrinho();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = $"Erro a decrementar quantidade: {ex.Message}";
+        }
+    }
+
+    private async Task RemoverDoCarrinho(ProdutoDTO produto)
+    {
+        try
+        {
+            mensagemErro = string.Empty;
+            await _carrinhoTemporarioService.RemoveProdutoCarrinhoPorId(_apiServices, _userSessionService, produto.Id);
+            await AtualizarCarrinho();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = $"Erro ao remover do carrinho: {ex.Message}";
+        }
+    }
+
+    private async Task AtualizarCarrinho()
+    {
+        try
+        {
+            var carrinhoList = new List<ProdutoDTO>();
+            var itens = (await _carrinhoTemporarioService.GetProdutosCarrinho()).ToList();
+
+            foreach (var item in itens)
+            {
+                var produtoResult = await _apiServices.ObterProdutoPorId(item.ProdutoId);
+                if (produtoResult.Data != null)
+                {
+                    carrinhoList.Add(new ProdutoDTO
+                    {
+                        Id = produtoResult.Data.Id,
+                        Nome = produtoResult.Data.Nome,
+                        Detalhe = produtoResult.Data.Detalhe,
+                        UrlImagem = produtoResult.Data.UrlImagem,
+                        Imagem = produtoResult.Data.Imagem,
+                        Preco = produtoResult.Data.Preco ?? 0,
+                        Disponivel = produtoResult.Data.Disponivel,
+                        categoria = produtoResult.Data.categoria,
+                        modoEntrega = produtoResult.Data.modoEntrega,
+                        QtdNoCarrinho = Convert.ToDecimal(item.Quantidade),
+                        QtdEmStock = produtoResult.Data.QtdEmStock
+                    });
+                }
+            }
+
+            carrinhoBase = carrinhoList;
+            carrinhoQueryable = carrinhoBase.AsQueryable();
+
+            AtualizarFiltros(carrinhoList);
+            CalcularTotalCarrinho();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = $"Erro ao carregar carrinho: {ex.Message}";
+        }
+    }
+
+    private void CalcularTotalCarrinho()
+    {
+        totalCarrinho = carrinhoQueryable.Sum(prod => (prod.Preco ?? 0m) * prod.QtdNoCarrinho);
+    }
+
+    private void AbrirModalEncomenda()
+    {
+        moradaEnvio = new MoradaDTO
+        {
+            Rua = utilizador?.Rua ?? string.Empty,
+            Localidade1 = utilizador?.Localidade1 ?? string.Empty,
+            Cidade = utilizador?.Cidade ?? string.Empty,
+            CodigoPostal = utilizador?.CodigoPostal ?? string.Empty,
+            Pais = utilizador?.Pais ?? string.Empty
+        };
+
+        mostrarModalEncomenda = true;
+    }
+
+    private void FecharModalEncomenda() => mostrarModalEncomenda = false;
+
+    private void HandleInvalidSubmit()
+    {
+        mensagemErro = "Por favor, preencha todos os campos corretamente.";
+    }
+
+    private async Task SubmeterEncomenda()
+    {
+        var itens = carrinhoQueryable
+            .GroupBy(prod => prod.Id)
+            .Select(g => new EncomendaItemDTO
+            {
+                ProdutoId = g.Key,
+                Quantidade = (int)g.Sum(x => x.QtdNoCarrinho)
+            })
+            .Where(i => i.Quantidade > 0)
+            .ToList();
+
+        var novaEncomenda = new EncomendaDTO { Itens = itens, Morada = moradaEnvio };
+
+        var resultado = await _apiServices.CriarEncomendaAsync(novaEncomenda);
+        if (resultado.Data != null)
+        {
+            encomendaIdParaPagar = resultado.Data.EncomendaId;
+            mostrarModalEncomenda = false;
+            mostrarModalPagamento = true;
+            mensagemErro = string.Empty;
+
+            await _carrinhoTemporarioService.LimparProdutosCarrinho();
+            _apiServices.LimparCarrinhoCompras();
+
+            await AtualizarCarrinho();
+        }
+        else
+        {
+            mensagemErro = $"Erro ao criar encomenda: {resultado.ErrorMessage}";
+            mostrarModalEncomenda = false;
+            AbrirModalAviso("Não foi possível finalizar a encomenda", mensagemErro);
+        }
+    }
+
+    private void FecharModalPagamento() => mostrarModalPagamento = false;
+
+    private async Task PagarEncomenda()
+    {
+        if (encomendaIdParaPagar <= 0) return;
+
+        var resultado = await _apiServices.PagarEncomendaAsync(encomendaIdParaPagar);
+        if (resultado.Data != null)
+        {
+            mostrarModalPagamento = false;
+            mensagemErro = string.Empty;
+        }
+        else
+        {
+            mensagemErro = $"Erro ao pagar encomenda: {resultado.ErrorMessage}";
+        }
+    }
+
+    private async Task AtualizarEstadoUtilizador()
+    {
+        var token = await _userSessionService.GetToken();
+        if (token?.UtilizadorId is null) return;
+
+        var response = await _apiServices.VerificarEstadoUtilizador(token.UtilizadorId);
+        estadoUtilizador = response.Data;
+    }
+}

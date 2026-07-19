@@ -1,0 +1,84 @@
+﻿@page "/modoentregas/create"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Criar Modo de Entrega</PageTitle>
+
+<h1>Criar Modo de Entrega</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert @statusClass" role="alert">
+                @errorMessage
+            </div>
+        }
+
+        <EditForm method="post"
+                  Model="modoEntrega"
+                  OnValidSubmit="AddModoEntrega"
+                  enctype="multipart/form-data"
+                  FormName="create"
+                  Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome:</label>
+                <InputText id="nome"
+                           @bind-Value="modoEntrega.Nome"
+                           class="form-control" />
+                <ValidationMessage For="() => modoEntrega.Nome" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label for="detalhe" class="form-label">Detalhe:</label>
+                <InputText id="detalhe"
+                           @bind-Value="modoEntrega.Detalhe"
+                           class="form-control" />
+                <ValidationMessage For="() => modoEntrega.Detalhe" class="text-danger" />
+            </div>
+
+            <SaveButton />
+            <BackButton Href="/categoria" />
+
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private string statusClass = "alert-danger";
+
+    [SupplyParameterFromForm]
+    public ModoEntrega modoEntrega { get; set; } = new();
+
+    public async Task AddModoEntrega()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var nomeExistente = await context.ModosEntrega
+            .AnyAsync(m => m.Nome.ToLower() == modoEntrega.Nome.ToLower());
+
+        if (nomeExistente)
+        {
+            errorMessage = "Erro: Já existe um Modo de Entrega com o mesmo nome.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        context.ModosEntrega.Add(modoEntrega);
+        await context.SaveChangesAsync();
+
+        errorMessage = "Modo de Entrega criado com sucesso!";
+        statusClass = "alert-success";
+
+        NavigationManager.NavigateTo("/modoentregas");
+    }
+}

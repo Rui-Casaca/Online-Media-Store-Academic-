@@ -1,0 +1,8 @@
+<div class="mm-location" title="Local de recolha / entrega">
+    <span class="mm-location-dot" aria-hidden="true"></span>
+    <span>@Endereco</span>
+</div>
+
+@code {
+    [Parameter] public string Endereco { get; set; } = AppConfig.enderecoHome;
+}

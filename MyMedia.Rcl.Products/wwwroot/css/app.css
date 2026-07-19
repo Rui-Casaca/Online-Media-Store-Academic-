@@ -1,0 +1,563 @@
+/* =========================================================
+   01) Base / Reset / Acessibilidade (app.css - genérico)
+   - Sem tema aqui.
+   - Tipografia, resets, acessibilidade e validação.
+   ========================================================= */
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+img, svg, video, canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+a {
+    text-decoration: none;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+:focus {
+    outline: none;
+}
+
+/* Focus visível (acessibilidade) */
+:focus-visible {
+    outline: 3px solid rgba(255, 153, 0, 0.45);
+    outline-offset: 2px;
+    border-radius: 10px;
+}
+
+/* Espaçamento default de conteúdo */
+.content {
+    padding-top: 1.1rem;
+}
+
+/* Validação Blazor */
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+/* Error boundary (padrão template Blazor) */
+.blazor-error-boundary {
+    background: #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: #fff;
+    border-radius: 12px;
+    position: relative;
+    margin: 1rem 0;
+}
+
+    .blazor-error-boundary::before {
+        content: "!";
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.15);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+    }
+
+    .blazor-error-boundary::after {
+        content: "Ocorreu um erro inesperado.";
+    }
+
+/* Inputs - foco genérico */
+.form-control:focus,
+.form-check-input:focus,
+.btn:focus,
+.btn:active:focus {
+    box-shadow: none;
+}
+
+/* =========================================================
+   02) Tema + Common UI (mymedia.css)
+   Branco + Azul + Laranja — Minimalista/Moderno
+   ========================================================= */
+
+/* ---------- Tema (variáveis) ---------- */
+:root {
+    /* Base */
+    --mm-bg: #f6f8fb;
+    --mm-surface: #ffffff;
+    --mm-surface-2: #f2f5f9;
+    --mm-text: #0f172a;
+    --mm-muted: #64748b;
+    --mm-border: rgba(15, 23, 42, 0.12);
+    /* Azul (marca) */
+    --mm-blue: #123a6f;
+    --mm-blue-2: #0b2a57;
+    --mm-blue-soft: rgba(18, 58, 111, 0.10);
+    /* Laranja (ações / cliques) */
+    --mm-orange: #ff9800;
+    --mm-orange-2: #ff7a00;
+    --mm-orange-soft: rgba(255, 152, 0, 0.16);
+    /* Estados */
+    --mm-danger: #dc3545;
+    --mm-success: #16a34a;
+    --mm-warning: #f59e0b;
+    /* Sombra / arredondamento */
+    --mm-radius: 16px;
+    --mm-radius-sm: 12px;
+    --mm-shadow: 0 18px 40px rgba(2, 8, 23, 0.10);
+    --mm-shadow-soft: 0 10px 24px rgba(2, 8, 23, 0.08);
+    /* Tipografia */
+    --mm-title: 700;
+    --mm-body: 500;
+    /* Bootstrap (se aplicável) */
+    --bs-primary: var(--mm-orange);
+    --bs-secondary: var(--mm-blue);
+    --bs-body-bg: var(--mm-bg);
+    --bs-body-color: var(--mm-text);
+}
+
+/* ---------- Base visual ---------- */
+body {
+    background: radial-gradient(1100px 500px at 20% -10%, rgba(18, 58, 111, 0.12), transparent 60%), radial-gradient(900px 450px at 100% 0%, rgba(255, 152, 0, 0.10), transparent 55%), var(--mm-bg);
+    color: var(--mm-text);
+}
+
+a {
+    color: var(--mm-blue);
+}
+
+    a:hover {
+        color: var(--mm-blue-2);
+    }
+
+/* scrollbars minimalistas */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+}
+
+    *::-webkit-scrollbar {
+        height: 10px;
+        width: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background: rgba(15, 23, 42, 0.20);
+        border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+/* ---------- Helpers ---------- */
+.mm-muted {
+    color: var(--mm-muted);
+}
+
+.mm-highlight {
+    color: var(--mm-blue);
+    font-weight: 800;
+}
+
+/* ---------- Page / Section / Cards (Common) ---------- */
+.mm-page,
+.mm-catalog-page {
+    width: min(1120px, calc(100% - 2rem));
+    margin: 1.5rem auto 3rem auto;
+}
+
+.mm-page-header,
+.mm-catalog-header {
+    margin-bottom: 1rem;
+}
+
+.mm-title {
+    font-weight: var(--mm-title);
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem 0;
+    font-size: clamp(1.8rem, 2vw + 1rem, 2.4rem);
+}
+
+.mm-subtitle {
+    margin: 0;
+    color: var(--mm-muted);
+    font-weight: var(--mm-body);
+}
+
+.mm-section {
+    margin-top: 1rem;
+}
+
+/* Card base */
+.mm-card,
+.card-mymedia {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius);
+    box-shadow: var(--mm-shadow-soft);
+    overflow: hidden;
+}
+
+.mm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    background: linear-gradient(180deg, rgba(255,255,255,1), rgba(255,255,255,0.92));
+}
+
+.mm-card-title {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-size: 1.05rem;
+}
+
+.mm-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.mm-card-body {
+    padding: 1rem 1.1rem;
+}
+
+/* card-mymedia “tile/card” */
+.card-mymedia {
+    border-radius: var(--mm-radius-sm);
+    background: var(--mm-surface);
+    color: var(--mm-text);
+}
+
+/* ---------- Botões do tema ---------- */
+.mm-btn {
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: var(--mm-surface);
+    color: var(--mm-text);
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease, color .12s ease;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+    .mm-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.08);
+    }
+
+.mm-btn-primary {
+    background: linear-gradient(180deg, var(--mm-orange), var(--mm-orange-2));
+    color: #111827;
+    border-color: rgba(255, 152, 0, 0.55);
+}
+
+    .mm-btn-primary:hover {
+        box-shadow: 0 10px 22px rgba(255, 152, 0, 0.25);
+    }
+
+.mm-btn-ghost {
+    background: rgba(18, 58, 111, 0.06);
+    border-color: rgba(18, 58, 111, 0.12);
+    color: var(--mm-blue);
+}
+
+    .mm-btn-ghost:hover {
+        background: rgba(18, 58, 111, 0.10);
+    }
+
+/* Mapear botões antigos */
+.btn-mymedia-primary {
+    color: #111827;
+    background: linear-gradient(180deg, var(--mm-orange), var(--mm-orange-2));
+    border: 1px solid rgba(255, 152, 0, 0.55);
+    border-radius: 12px;
+    padding: 0.5rem 0.8rem;
+    font-weight: 800;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+    .btn-mymedia-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(255, 152, 0, 0.22);
+        filter: saturate(1.05);
+    }
+
+.btn-mymedia-secondary {
+    color: var(--mm-blue);
+    background: rgba(18, 58, 111, 0.08);
+    border: 1px solid rgba(18, 58, 111, 0.18);
+    border-radius: 12px;
+    padding: 0.5rem 0.8rem;
+    font-weight: 800;
+}
+
+    .btn-mymedia-secondary:hover {
+        background: rgba(18, 58, 111, 0.12);
+    }
+
+.btn-mymedia-danger {
+    color: #fff;
+    background: var(--mm-danger);
+    border: 1px solid rgba(220, 53, 69, 0.7);
+    border-radius: 12px;
+    padding: 0.5rem 0.8rem;
+    font-weight: 800;
+}
+
+    .btn-mymedia-danger:hover {
+        filter: brightness(0.95);
+    }
+
+/* ---------- Pills / Chips ---------- */
+.mm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(18, 58, 111, 0.08);
+    border: 1px solid rgba(18, 58, 111, 0.14);
+    color: var(--mm-blue);
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+    .mm-pill i {
+        font-size: 0.95rem;
+    }
+
+/* =========================================================
+   03) Catálogo / Carrossel / Tiles
+   (consolidado: removidas duplicações)
+   ========================================================= */
+.mm-carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Botões setas */
+.mm-carousel-arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 10px 18px rgba(2, 8, 23, 0.08);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+    flex: 0 0 auto;
+}
+
+    .mm-carousel-arrow i {
+        font-size: 1.2rem;
+        color: var(--mm-blue);
+    }
+
+    .mm-carousel-arrow:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 152, 0, 0.45);
+        box-shadow: 0 10px 22px rgba(255, 152, 0, 0.18);
+    }
+
+    .mm-carousel-arrow:active {
+        transform: translateY(0px);
+    }
+
+/* viewport: onde o scroll acontece */
+.mm-carousel-viewport {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0.2rem;
+    /* esconder scrollbar (mantém scroll) */
+    scrollbar-width: none;
+    cursor: grab;
+}
+
+    .mm-carousel-viewport::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mm-carousel-viewport.mm-dragging {
+        cursor: grabbing;
+    }
+
+/* track horizontal */
+.mm-carousel-track {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+    align-items: stretch;
+}
+
+/* Para subcategorias com muitas: permite 2 linhas */
+.mm-track-wrap {
+    flex-wrap: wrap;
+}
+
+/* Empty */
+.mm-carousel-empty {
+    color: var(--mm-muted);
+    padding: 0.75rem 0.4rem;
+    font-weight: 700;
+}
+
+    .mm-carousel-empty.mm-error {
+        color: var(--mm-danger);
+    }
+
+/* Tiles (itens do carrossel) */
+.mm-tile {
+    scroll-snap-align: start;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: var(--mm-surface);
+    border-radius: 18px;
+    min-width: 240px;
+    max-width: 260px;
+    padding: 1rem;
+    cursor: pointer;
+    text-align: center;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+    box-shadow: 0 12px 24px rgba(2, 8, 23, 0.06);
+}
+
+    .mm-tile:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 152, 0, 0.35);
+        box-shadow: 0 16px 34px rgba(255, 152, 0, 0.14);
+        background: linear-gradient(180deg, rgba(255,255,255,1), rgba(255, 152, 0, 0.03));
+    }
+
+    .mm-tile:active {
+        transform: translateY(0px);
+    }
+
+.mm-tile-media {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    margin: 0 auto 0.65rem auto;
+    display: grid;
+    place-items: center;
+    background: rgba(18, 58, 111, 0.08);
+    border: 1px solid rgba(18, 58, 111, 0.12);
+}
+
+    .mm-tile-media i {
+        font-size: 1.6rem;
+        color: var(--mm-blue);
+    }
+
+    /* suporte a img dentro do media */
+    .mm-tile-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 14px;
+        display: block;
+    }
+
+.mm-tile.sub .mm-tile-media {
+    background: rgba(255, 152, 0, 0.12);
+    border-color: rgba(255, 152, 0, 0.18);
+}
+
+    .mm-tile.sub .mm-tile-media i {
+        color: var(--mm-orange-2);
+    }
+
+.mm-tile-title {
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--mm-text);
+}
+
+/* selecionado (laranja) */
+.mm-tile.selected {
+    border-color: rgba(255, 152, 0, 0.65);
+    box-shadow: 0 18px 38px rgba(255, 152, 0, 0.20);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(255, 152, 0, 0.06));
+}
+
+    .mm-tile.selected .mm-tile-media {
+        background: rgba(255, 152, 0, 0.18);
+        border-color: rgba(255, 152, 0, 0.35);
+    }
+
+        .mm-tile.selected .mm-tile-media i {
+            color: var(--mm-orange-2);
+        }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+    .mm-page, .mm-catalog-page {
+        width: calc(100% - 1.2rem);
+    }
+
+    .mm-tile {
+        min-width: 210px;
+        max-width: 230px;
+    }
+
+    .mm-carousel-arrow {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 520px) {
+    .mm-carousel {
+        gap: 0.4rem;
+    }
+
+    .mm-tile {
+        min-width: 185px;
+        max-width: 200px;
+        padding: 0.85rem;
+    }
+
+    .mm-tile-media {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+    }
+}

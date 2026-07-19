@@ -1,0 +1,173 @@
+﻿@page "/produtos/delete"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Apagar</PageTitle>
+
+<h1>Apagar Produto</h1>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @statusClass" role="alert">
+        @statusMessage
+    </div>
+}
+
+@if (produto is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else
+{
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            @if (TryGetProdutoImageSrc(produto, out var src))
+            {
+                <img class="img-thumbnail mt-2"
+                     alt=""
+                     title="@produto.Nome"
+                     src="@src"
+                     style="width:200px;height:200px;object-fit:cover;"
+                     onerror="@ImgErrorJs" />
+
+                <div class="img-thumbnail mt-2"
+                     aria-hidden="true"
+                     style="display:none;width:200px;height:200px;align-items:center;justify-content:center;">
+                    <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                </div>
+            }
+            else
+            {
+                <div class="img-thumbnail mt-2"
+                     aria-hidden="true"
+                     style="display:flex;width:200px;height:200px;align-items:center;justify-content:center;">
+                    <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                </div>
+            }
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">Nome</dt>
+        <dd class="col-sm-10">@produto.Nome</dd>
+
+        <dt class="col-sm-2">Detalhe</dt>
+        <dd class="col-sm-10">@produto.Detalhe</dd>
+
+        <dt class="col-sm-2">Tipo</dt>
+        <dd class="col-sm-10">@(produto.ParaAluguer ? "Aluguer" : "Venda")</dd>
+
+        <dt class="col-sm-2">Origem</dt>
+        <dd class="col-sm-10">@produto.Origem</dd>
+
+        <dt class="col-sm-2">Preço Base</dt>
+        <dd class="col-sm-10">@produto.PrecoBase.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</dd>
+
+        <dt class="col-sm-2">Categoria</dt>
+        <dd class="col-sm-10">@produto.Categoria?.Nome</dd>
+
+        <dt class="col-sm-2">Modo de Entrega</dt>
+        <dd class="col-sm-10">@(produto.ModoEntrega?.Nome ?? "-")</dd>
+    </dl>
+
+    <EditForm method="post"
+              Model="produto"
+              OnValidSubmit="DeleteProduto"
+              FormName="delete"
+              Enhance>
+        <input type="hidden" name="produto.Id" value="@produto.Id" />
+
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i>
+            Confirmar apagar
+        </button>
+
+        <a href="/produtos" class="btn btn-outline-secondary ms-2">
+            <i class="bi bi-arrow-left"></i>
+            Cancelar
+        </a>
+    </EditForm>
+}
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private string statusMessage = "";
+    private string statusClass = "alert-danger";
+
+    [SupplyParameterFromQuery] public int Id { get; set; }
+    [SupplyParameterFromForm] public Produto? produto { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        produto ??= await context.Produtos
+            .Include(p => p.Categoria)
+            .Include(p => p.ModoEntrega)
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (produto is null)
+            NavigationManager.NavigateTo("notfound");
+    }
+
+    private static bool TryGetProdutoImageSrc(Produto p, out string src)
+    {
+        src = string.Empty;
+
+        if (p.Imagem is { Length: > 0 })
+        {
+            src = $"data:image/*;base64,{Convert.ToBase64String(p.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.UrlImagem))
+        {
+            var u = p.UrlImagem!.Trim();
+            if (!u.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("/"))
+            {
+                u = "/" + u;
+            }
+
+            src = u;
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task DeleteProduto()
+    {
+        try
+        {
+            await using var context = await DbFactory.CreateDbContextAsync();
+
+            var prodDb = await context.Produtos.FirstOrDefaultAsync(p => p.Id == Id);
+            if (prodDb is null)
+            {
+                statusMessage = "Produto não encontrado.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            context.Produtos.Remove(prodDb);
+            await context.SaveChangesAsync();
+
+            NavigationManager.NavigateTo("/produtos");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DeleteProduto] {ex.Message}");
+            statusMessage = "Erro ao apagar produto.";
+            statusClass = "alert-danger";
+        }
+    }
+}

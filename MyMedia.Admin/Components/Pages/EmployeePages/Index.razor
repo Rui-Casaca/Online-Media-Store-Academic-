@@ -1,0 +1,370 @@
+﻿@page "/utilizador/gereUtilizadores"
+
+@attribute [Authorize(Roles = Roles.Administrador)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Gestão de Funcionários</PageTitle>
+
+<h1>Gestão de Funcionários</h1>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @statusClass" role="alert">
+        @statusMessage
+    </div>
+}
+
+<SmartFilters Type="FilterType.Users"
+              Title="Filtros"
+              Model="filtros"
+              OnApply="FiltrarUtilizadores"
+              OnClear="LimparFiltros"
+              IdPrefix="funcionarios" />
+
+@if (isLoading)
+{
+    <p><em>A carregar Funcionários...</em></p>
+}
+else
+{
+    @if (HasItems)
+    {
+        <PageSizeSelector Pagination="estadoPaginacao"
+                          Profile="PageSizeProfile.Extended"
+                          Label="Itens por página" />
+    }
+
+    <div class="mm-grid-shell mm-grid-shell--min">
+        @if (!HasItems)
+        {
+            <div class="mm-empty">
+                <div>
+                    <i class="bi bi-person-badge"></i>
+                    <div class="fw-semibold">Ainda não existem Funcionários.</div>
+                    <div class="mt-1">Quando forem registados, aparecem aqui.</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <QuickGrid Items="@usersList.AsQueryable()"
+                       Pagination="@estadoPaginacao"
+                       TableClass="table table-striped tabelaUtilizadores">
+
+                <PropertyColumn Property="u => u.Nome" Title="Nome" Sortable="true" />
+                <PropertyColumn Property="u => u.Apelido" Title="Apelido" Sortable="true" />
+
+                <TemplateColumn Title="E-mail" Sortable="true" Context="u">
+                    <div style="min-width: 240px; white-space: normal; word-break: break-word;">
+                        @u.Email
+                    </div>
+                </TemplateColumn>
+
+                <TemplateColumn Title="Rua" Context="u">
+                    <div style="min-width: 280px; white-space: normal; word-break: break-word;">
+                        @u.Rua
+                    </div>
+                </TemplateColumn>
+
+                <PropertyColumn Property="u => u.Localidade1" Title="Localidade" />
+                <PropertyColumn Property="u => u.Cidade" Title="Cidade" Sortable="true" />
+                <PropertyColumn Property="u => u.Pais" Title="País" Sortable="true" />
+                <PropertyColumn Property="u => u.CodigoPostal" Title="Código Postal" />
+                <PropertyColumn Property="u => u.Telemovel" Title="Telemóvel" />
+                <PropertyColumn Property="u => u.NIF" Title="NIF" />
+                <PropertyColumn Property="u => u.DataRegisto" Title="Data de Registo" Sortable="true" />
+
+                <TemplateColumn Title="Perfil" Context="u">
+                    @if (u.Estado == EstadoUtilizador.Pendente)
+                    {
+                        <span class="badge bg-warning text-dark">Funcionário Pendente</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">Funcionário</span>
+                    }
+                </TemplateColumn>
+
+                <TemplateColumn Title="Estado / Ações" Context="u">
+                    <div class="d-flex align-items-center gap-2">
+                        <InputSelect class="form-select form-select-sm w-auto"
+                                     style="min-width: 170px;"
+                                     @bind-Value="u.Estado">
+                            <option value="@EstadoUtilizador.Pendente">@EstadoUtilizador.Pendente</option>
+                            <option value="@EstadoUtilizador.Activo">@EstadoUtilizador.Activo</option>
+                        </InputSelect>
+
+                        <button class="btn btn-primary btn-sm"
+                                disabled="@isSaving"
+                                title="Atualizar funcionário"
+                                @onclick="async () => await AtualizarFuncionario(u.Id, u.Estado)">
+                            <i class="bi bi-check2-circle"></i>
+                            Atualizar
+                        </button>
+                    </div>
+                </TemplateColumn>
+
+            </QuickGrid>
+
+            <div class="card-footer mt-2">
+                <Paginator State="@estadoPaginacao" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private PaginationState estadoPaginacao = new() { ItemsPerPage = 10 };
+
+    private FilterModel filtros = new();
+
+    private List<UserViewModel> usersList = new();
+    private List<UserViewModel> usersListOriginal = new();
+
+    private string statusMessage = string.Empty;
+    private string statusClass = string.Empty;
+
+    private bool isLoading = true;
+    private bool isSaving = false;
+
+    private bool HasItems => usersList is not null && usersList.Any();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var db = await DbFactory.CreateDbContextAsync();
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var userPrincipal = authState.User;
+
+            var currentUser = await UserManager.GetUserAsync(userPrincipal);
+            if (currentUser is null)
+            {
+                statusMessage = "Erro: Utilizador atual não autenticado.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            var currentUserRoles = await UserManager.GetRolesAsync(currentUser);
+            if (!currentUserRoles.Contains(Roles.Administrador))
+            {
+                statusMessage = "Erro: Apenas Administradores podem gerir Funcionários.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            var users = await db.Users.ToListAsync();
+
+            usersListOriginal.Clear();
+
+            foreach (var user in users)
+            {
+                if (user.Id == currentUser.Id)
+                    continue;
+
+                var userRoles = await UserManager.GetRolesAsync(user);
+
+                if (userRoles.Contains(Roles.Administrador))
+                    continue;
+
+                bool isFuncionario = userRoles.Contains(Roles.Funcionario);
+                bool isFuncionarioPendente = userRoles.Contains(Roles.FuncionarioPendente);
+
+                if (!isFuncionario && !isFuncionarioPendente)
+                    continue;
+
+                var estado = user.Estado;
+                if (string.IsNullOrWhiteSpace(estado))
+                {
+                    estado = isFuncionarioPendente ? EstadoUtilizador.Pendente : EstadoUtilizador.Activo;
+                }
+
+                usersListOriginal.Add(new UserViewModel
+                {
+                    Id = user.Id,
+                    Nome = user.Nome ?? string.Empty,
+                    Apelido = user.Apelido ?? string.Empty,
+                    Email = user.Email ?? string.Empty,
+                    Rua = user.Rua ?? string.Empty,
+                    Localidade1 = user.Localidade1 ?? string.Empty,
+                    Localidade2 = user.Localidade2 ?? string.Empty,
+                    Cidade = user.Cidade ?? string.Empty,
+                    Pais = user.Pais ?? string.Empty,
+                    CodigoPostal = user.CodigoPostal ?? string.Empty,
+                    Telemovel = user.Telemovel ?? string.Empty,
+                    NIF = user.NIF,
+                    Estado = estado,
+                    DataRegisto = user.DataRegisto
+                });
+            }
+
+            usersList = new List<UserViewModel>(usersListOriginal);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AtualizarFuncionario(string userId, string novoEstado)
+    {
+        if (isSaving)
+            return;
+
+        isSaving = true;
+        try
+        {
+            using var db = await DbFactory.CreateDbContextAsync();
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var userPrincipal = authState.User;
+
+            var currentUser = await UserManager.GetUserAsync(userPrincipal);
+            if (currentUser is null)
+            {
+                statusMessage = "Erro: Utilizador atual não autenticado.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (currentUser.Id == userId)
+            {
+                statusMessage = "Erro: Não é permitido alterar o próprio utilizador.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            var currentUserRoles = await UserManager.GetRolesAsync(currentUser);
+            if (!currentUserRoles.Contains(Roles.Administrador))
+            {
+                statusMessage = "Erro: Apenas Administradores podem gerir Funcionários.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (novoEstado != EstadoUtilizador.Pendente && novoEstado != EstadoUtilizador.Activo)
+            {
+                statusMessage = "Erro: Estado inválido.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            var userToUpdate = await UserManager.FindByIdAsync(userId);
+            if (userToUpdate is null)
+            {
+                statusMessage = "Erro: Funcionário não encontrado.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            var targetRoles = await UserManager.GetRolesAsync(userToUpdate);
+
+            if (targetRoles.Contains(Roles.Administrador))
+            {
+                statusMessage = "Erro: Não é possível alterar perfis de Administrador.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (novoEstado == EstadoUtilizador.Activo)
+            {
+                if (targetRoles.Contains(Roles.FuncionarioPendente))
+                    await UserManager.RemoveFromRoleAsync(userToUpdate, Roles.FuncionarioPendente);
+
+                if (!targetRoles.Contains(Roles.Funcionario))
+                {
+                    var res = await UserManager.AddToRoleAsync(userToUpdate, Roles.Funcionario);
+                    if (!res.Succeeded)
+                    {
+                        statusMessage = $"Erro ao atribuir perfil: {string.Join(", ", res.Errors.Select(e => e.Description))}";
+                        statusClass = "alert-danger";
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                if (targetRoles.Contains(Roles.Funcionario))
+                    await UserManager.RemoveFromRoleAsync(userToUpdate, Roles.Funcionario);
+
+                if (!targetRoles.Contains(Roles.FuncionarioPendente))
+                {
+                    var res = await UserManager.AddToRoleAsync(userToUpdate, Roles.FuncionarioPendente);
+                    if (!res.Succeeded)
+                    {
+                        statusMessage = $"Erro ao atribuir perfil: {string.Join(", ", res.Errors.Select(e => e.Description))}";
+                        statusClass = "alert-danger";
+                        return;
+                    }
+                }
+            }
+
+            if (!string.Equals(userToUpdate.Estado, novoEstado, StringComparison.OrdinalIgnoreCase))
+            {
+                userToUpdate.Estado = novoEstado;
+                db.Users.Update(userToUpdate);
+                await db.SaveChangesAsync();
+            }
+
+            var updated = usersList.FirstOrDefault(u => u.Id == userId);
+            if (updated is not null)
+            {
+                updated.Estado = novoEstado;
+            }
+
+            var updatedOriginal = usersListOriginal.FirstOrDefault(u => u.Id == userId);
+            if (updatedOriginal is not null)
+            {
+                updatedOriginal.Estado = novoEstado;
+            }
+
+            statusMessage = "Funcionário atualizado com sucesso.";
+            statusClass = "alert-success";
+        }
+        finally
+        {
+            isSaving = false;
+            StateHasChanged();
+        }
+    }
+
+    private void FiltrarUtilizadores()
+    {
+        usersList = usersListOriginal
+            .Where(u =>
+                (string.IsNullOrWhiteSpace(filtros.Nome) || u.Nome.Contains(filtros.Nome, StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrWhiteSpace(filtros.Apelido) || u.Apelido.Contains(filtros.Apelido, StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrWhiteSpace(filtros.Email) || u.Email.Contains(filtros.Email, StringComparison.OrdinalIgnoreCase))
+            )
+            .ToList();
+    }
+
+    private void LimparFiltros()
+    {
+        filtros.ClearAll();
+        usersList = new List<UserViewModel>(usersListOriginal);
+    }
+
+    public class UserViewModel
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Nome { get; set; } = string.Empty;
+        public string Apelido { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Rua { get; set; } = string.Empty;
+        public string Localidade1 { get; set; } = string.Empty;
+        public string Localidade2 { get; set; } = string.Empty;
+        public string Cidade { get; set; } = string.Empty;
+        public string Pais { get; set; } = string.Empty;
+        public string CodigoPostal { get; set; } = string.Empty;
+        public string Telemovel { get; set; } = string.Empty;
+        public long? NIF { get; set; }
+        public string Estado { get; set; } = EstadoUtilizador.Pendente;
+        public DateTime DataRegisto { get; set; }
+    }
+}

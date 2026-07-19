@@ -1,0 +1,143 @@
+is_global = true
+build_property.EnableAotAnalyzer = 
+build_property.EnableSingleFileAnalyzer = 
+build_property.EnableTrimAnalyzer = 
+build_property.IncludeAllContentForSelfExtract = 
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows,browser
+build_property.RootNamespace = MyMedia.Rcl.Common
+build_property.RootNamespace = MyMedia.Rcl.Common
+build_property.ProjectDir = C:\Users\rm-casaca\OneDrive - ISEC\Projects\PWEB2526\MyMedia.Rcl.Common\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\rm-casaca\OneDrive - ISEC\Projects\PWEB2526\MyMedia.Rcl.Common
+build_property._RazorSourceGeneratorDebug = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Auth/LoginClient.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcQXV0aFxMb2dpbkNsaWVudC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Auth/RegisterClient.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcQXV0aFxSZWdpc3RlckNsaWVudC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Carrinho.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcQ2FycmluaG8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Encomendas.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcRW5jb21lbmRhcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Habituais.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcSGFiaXR1YWlzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Client/Perfil.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDbGllbnRcUGVyZmlsLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Public/Ajuda.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWNcQWp1ZGEucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Public/Index.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWNcSW5kZXgucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Public/Privacidade.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWNcUHJpdmFjaWRhZGUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Public/Termos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWNcVGVybW9zLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Supplier/Auth/LoginFornecedor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdXBwbGllclxBdXRoXExvZ2luRm9ybmVjZWRvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Supplier/Auth/RegisterFornecedor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdXBwbGllclxBdXRoXFJlZ2lzdGVyRm9ybmVjZWRvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Supplier/Produtos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdXBwbGllclxQcm9kdXRvcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Components/Pages/Supplier/Vendas.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdXBwbGllclxWZW5kYXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/AppShell/AppFooter.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEFwcFNoZWxsXEFwcEZvb3Rlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/AppShell/AppHeader.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEFwcFNoZWxsXEFwcEhlYWRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/DataDisplay/GridFooter.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXERhdGFEaXNwbGF5XEdyaWRGb290ZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Filtering/SmartFilters.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEZpbHRlcmluZ1xTbWFydEZpbHRlcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Navigation/HeaderLinks.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE5hdmlnYXRpb25cSGVhZGVyTGlua3MucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Navigation/PerfilCliente.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE5hdmlnYXRpb25cUGVyZmlsQ2xpZW50ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Navigation/PerfilFornecedor.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE5hdmlnYXRpb25cUGVyZmlsRm9ybmVjZWRvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Navigation/UserMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE5hdmlnYXRpb25cVXNlck1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/Overlays/AppModal.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE92ZXJsYXlzXEFwcE1vZGFsLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/UI/Badges/LocationBadge.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFVJXEJhZGdlc1xMb2NhdGlvbkJhZGdlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/UI/Media/MediaThumb.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFVJXE1lZGlhXE1lZGlhVGh1bWIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/UI/Primitives/Icon.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFVJXFByaW1pdGl2ZXNcSWNvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/UI/Primitives/PageHeader.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFVJXFByaW1pdGl2ZXNcUGFnZUhlYWRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/Shared/UI/Primitives/StatusAlert.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFVJXFByaW1pdGl2ZXNcU3RhdHVzQWxlcnQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Common/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 

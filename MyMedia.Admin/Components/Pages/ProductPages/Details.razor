@@ -1,0 +1,170 @@
+﻿@page "/produtos/details"
+@using System.Globalization
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Detalhes</PageTitle>
+
+<h1>Detalhes do Produto</h1>
+
+<hr />
+
+@if (produto is null)
+{
+    <p><em>A carregar os detalhes...</em></p>
+}
+else
+{
+    var precoFinal = produto.PrecoFinal;
+
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            @if (TryGetProdutoImageSrc(produto, out var src))
+            {
+                <img class="img-thumbnail mt-2"
+                     alt=""
+                     title="@produto.Nome"
+                     src="@src"
+                     style="width:200px;height:200px;object-fit:cover;"
+                     onerror="@ImgErrorJs" />
+
+                <div class="img-thumbnail mt-2"
+                     aria-hidden="true"
+                     style="display:none;width:200px;height:200px;align-items:center;justify-content:center;">
+                    <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                </div>
+            }
+            else
+            {
+                <div class="img-thumbnail mt-2"
+                     aria-hidden="true"
+                     style="display:flex;width:200px;height:200px;align-items:center;justify-content:center;">
+                    <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                </div>
+            }
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">Nome</dt>
+        <dd class="col-sm-10">@produto.Nome</dd>
+
+        <dt class="col-sm-2">Detalhe</dt>
+        <dd class="col-sm-10">@produto.Detalhe</dd>
+
+        <dt class="col-sm-2">Tipo</dt>
+        <dd class="col-sm-10">@(produto.ParaAluguer ? "Aluguer" : "Venda")</dd>
+
+        <dt class="col-sm-2">Preço Base</dt>
+        <dd class="col-sm-10">@produto.PrecoBase.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</dd>
+
+        <dt class="col-sm-2">Percentagem</dt>
+        <dd class="col-sm-10">@FormatPercentagem(produto.PercentagemPlataforma)</dd>
+
+        <dt class="col-sm-2">Preço Final</dt>
+        <dd class="col-sm-10">
+            @precoFinal.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+            @if (produto.ModoEntrega is not null)
+            {
+                <text> / @produto.ModoEntrega.Nome</text>
+            }
+        </dd>
+
+        <dt class="col-sm-2">Estado</dt>
+        <dd class="col-sm-10">@produto.Estado</dd>
+
+        <dt class="col-sm-2">Mais Vendido</dt>
+        <dd class="col-sm-10">@(produto.MaisVendido ? "Sim" : "Não")</dd>
+
+        <dt class="col-sm-2">Stock</dt>
+        <dd class="col-sm-10">@FormatStock(produto.EmStock)</dd>
+
+        <dt class="col-sm-2">Disponível</dt>
+        <dd class="col-sm-10">@(produto.Disponivel ? "Sim" : "Não")</dd>
+
+        <dt class="col-sm-2">Origem</dt>
+        <dd class="col-sm-10">@produto.Origem</dd>
+
+        <dt class="col-sm-2">Categoria</dt>
+        <dd class="col-sm-10">@produto.Categoria?.Nome</dd>
+    </dl>
+
+    <div class="mt-3 d-flex gap-2">
+        <a class="btn btn-primary" href="@($"/produtos/edit?id={produto.Id}")">
+            <i class="bi bi-pencil-square"></i>
+            Editar
+        </a>
+
+        <a class="btn btn-danger" href="@($"/produtos/delete?id={produto.Id}")">
+            <i class="bi bi-trash"></i>
+            Remover
+        </a>
+
+        <a class="btn btn-outline-secondary" href="/produtos">
+            <i class="bi bi-arrow-left"></i>
+            Recuar
+        </a>
+    </div>
+}
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private Produto? produto;
+
+    [SupplyParameterFromQuery] public int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var context = await DbFactory.CreateDbContextAsync();
+
+        produto = await context.Produtos
+            .AsNoTracking()
+            .Include(p => p.Categoria)
+            .Include(p => p.ModoEntrega)
+            .FirstOrDefaultAsync(p => p.Id == Id);
+
+        if (produto is null)
+            NavigationManager.NavigateTo("notfound");
+    }
+
+    private static string FormatStock(decimal stock)
+        => decimal.Truncate(stock).ToString("0", CultureInfo.GetCultureInfo("pt-PT"));
+
+    private static string FormatPercentagem(decimal? percentagemPlataforma)
+        => percentagemPlataforma is null
+            ? "Por validar"
+            : $"{percentagemPlataforma.Value.ToString("0.##", CultureInfo.GetCultureInfo("pt-PT"))}%";
+
+    private static bool TryGetProdutoImageSrc(Produto p, out string src)
+    {
+        src = string.Empty;
+
+        if (p.Imagem is { Length: > 0 })
+        {
+            src = $"data:image/*;base64,{Convert.ToBase64String(p.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.UrlImagem))
+        {
+            var u = p.UrlImagem.Trim();
+            if (!u.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("/"))
+            {
+                u = "/" + u;
+            }
+
+            src = u;
+            return true;
+        }
+
+        return false;
+    }
+}

@@ -1,0 +1,437 @@
+﻿@page "/produtos/edit"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar</PageTitle>
+
+<h1 class="mb-3">Editar Produto</h1>
+
+<hr />
+
+@if (produto is null)
+{
+    <p><em>A carregar</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert @statusClass" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <EditForm method="post"
+                      Model="produto"
+                      OnValidSubmit="UpdateProduto"
+                      enctype="multipart/form-data"
+                      FormName="edit"
+                      Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <input type="hidden" name="produto.Id" value="@produto.Id" />
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        @if (TryGetProdutoImageSrc(produto, out var src))
+                        {
+                            <img id="imagePreview"
+                                 title="Imagem"
+                                 class="img-thumbnail mt-2"
+                                 src="@src"
+                                 style="width:200px;height:200px;object-fit:cover;"
+                                 onerror="@ImgErrorPreviewJs" />
+
+                            <div id="imagePreviewPlaceholder"
+                                 class="img-thumbnail mt-2"
+                                 style="display:none;width:200px;height:200px;align-items:center;justify-content:center;">
+                                <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                            </div>
+                        }
+                        else
+                        {
+                            <img id="imagePreview"
+                                 class="img-thumbnail mt-2"
+                                 style="width:200px;height:200px;object-fit:cover;display:none;"
+                                 onerror="@ImgErrorPreviewJs" />
+
+                            <div id="imagePreviewPlaceholder"
+                                 class="img-thumbnail mt-2"
+                                 style="display:flex;width:200px;height:200px;align-items:center;justify-content:center;">
+                                <i class="bi bi-image" style="font-size:3rem;opacity:.55;"></i>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Nome:</label>
+                    <InputText id="nome" @bind-Value="produto.Nome" class="form-control" />
+                    <ValidationMessage For="() => produto.Nome" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="detalhe" class="form-label">Detalhe:</label>
+                    <InputText id="detalhe" @bind-Value="produto.Detalhe" class="form-control" />
+                    <ValidationMessage For="() => produto.Detalhe" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="origem" class="form-label">Origem:</label>
+                    <InputText id="origem" @bind-Value="produto.Origem" class="form-control" />
+                    <ValidationMessage For="() => produto.Origem" class="text-danger" />
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input type="hidden" name="produto.ApenasListagem" value="false" />
+                    <InputCheckbox id="apenasListagem"
+                                   class="form-check-input"
+                                   @bind-Value="produto.ApenasListagem" />
+                    <label class="form-check-label" for="apenasListagem">
+                        Apenas para listagem (não à venda)
+                    </label>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input type="hidden" name="produto.ParaAluguer" value="false" />
+                    <InputCheckbox id="paraAluguer"
+                                   class="form-check-input"
+                                   @bind-Value="produto.ParaAluguer"
+                                   disabled="@produto.ApenasListagem" />
+                    <label class="form-check-label" for="paraAluguer">
+                        Produto para aluguer (em vez de venda)
+                    </label>
+                </div>
+
+                @if (produto.ApenasListagem)
+                {
+                    <div class="alert alert-info py-2">
+                        Esta é uma <strong>listagem/coleção</strong>: preço, stock, modo de entrega, promoção e “mais vendido”
+                        serão gravados como <strong>não aplicável</strong>.
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label for="precoBase" class="form-label">Preço Base (€)@(produto.ParaAluguer ? " por dia" : ""):</label>
+
+                    <InputNumber id="precoBase"
+                                 @bind-Value="produto.PrecoBase"
+                                 class="form-control"
+                                 step="0.01"
+                                 disabled="@produto.ApenasListagem" />
+
+                    <div class="form-text">
+                        Atual: @Eur(produto.PrecoBase)
+                    </div>
+
+                    <ValidationMessage For="() => produto.PrecoBase" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="emstock" class="form-label">Stock:</label>
+
+                    <InputNumber id="emstock"
+                                 TValue="int"
+                                 @bind-Value="EmStockInt"
+                                 class="form-control"
+                                 min="0"
+                                 disabled="@produto.ApenasListagem" />
+
+                    <ValidationMessage For="() => produto.EmStock" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="disponivel" class="form-label">Disponível:</label>
+                    <input type="hidden" name="produto.Disponivel" value="false" />
+                    <InputCheckbox id="disponivel"
+                                   @bind-Value="produto.Disponivel"
+                                   class="form-check-input"
+                                   disabled="@produto.ApenasListagem" />
+                    <ValidationMessage For="() => produto.Disponivel" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="promocao" class="form-label">Promoção:</label>
+                    <input type="hidden" name="produto.Promocao" value="false" />
+                    <InputCheckbox id="promocao"
+                                   @bind-Value="produto.Promocao"
+                                   class="form-check-input"
+                                   disabled="@produto.ApenasListagem" />
+                    <ValidationMessage For="() => produto.Promocao" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="maisvendido" class="form-label">Mais Vendido:</label>
+                    <input type="hidden" name="produto.MaisVendido" value="false" />
+                    <InputCheckbox id="maisvendido"
+                                   @bind-Value="produto.MaisVendido"
+                                   class="form-check-input"
+                                   disabled="@produto.ApenasListagem" />
+                    <ValidationMessage For="() => produto.MaisVendido" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Modo de Entrega Actual: @modoActual</label>
+                    <InputSelect id="modosEntrega"
+                                 class="form-select"
+                                 @bind-Value="produto.ModoEntregaId"
+                                 disabled="@produto.ApenasListagem">
+                        <option value="-1">Modo de Entrega</option>
+                        @foreach (var item in selModosEntrega)
+                        {
+                            <option value="@item.Id">@item.Nome</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Categoria Actual: @catActual</label>
+                    <InputSelect id="categoria"
+                                 class="form-select"
+                                 @bind-Value="produto.CategoriaId">
+                        <option value="-1">Categoria</option>
+                        @foreach (var item in selCategorias)
+                        {
+                            <option value="@item.Id">@item.Nome</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="mb-3">
+                    <label for="imageUri" class="form-label">Nova Imagem:</label>
+                    <input id="imageUri"
+                           type="file"
+                           name="produto.ImageFile"
+                           class="form-control"
+                           accept=".png,.jpg,.jpeg"
+                           onchange="
+                                        const img = document.getElementById('imagePreview');
+                                        const ph  = document.getElementById('imagePreviewPlaceholder');
+                                        if (this.files && this.files[0]) {
+                                            img.src = window.URL.createObjectURL(this.files[0]);
+                                            img.style.display = 'block';
+                                            if (ph) ph.style.display = 'none';
+                                        }" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i>
+                    Gravar
+                </button>
+
+                <a href="/produtos" type="button" class="btn btn-outline-secondary ms-2">
+                    <i class="bi bi-arrow-left"></i>
+                    Recuar
+                </a>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    private static string Eur(decimal value) => $"€ {value:0.00}";
+    private static string Eur(decimal? value) => value is null ? "€ 0.00" : $"€ {value.Value:0.00}";
+
+    private const string ImgErrorPreviewJs =
+        "this.style.display='none'; var ph=document.getElementById('imagePreviewPlaceholder'); if(ph){ ph.style.display='flex'; }";
+
+    private string? errorMessage;
+    private string statusClass = "alert-danger";
+
+    [SupplyParameterFromQuery] public int Id { get; set; }
+    [SupplyParameterFromForm] public Produto? produto { get; set; }
+
+    private List<Categoria> selCategorias = new();
+    private List<ModoEntrega> selModosEntrega = new();
+
+    private string? modoActual;
+    private string? catActual;
+    private string? uriActual;
+
+    private int? modoActualId;
+    private int catActualId;
+
+    private byte[]? imgActual;
+
+    private int EmStockInt
+    {
+        get => (int)produto!.EmStock;
+        set => produto!.EmStock = value;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        produto ??= await context.Produtos
+            .Include(p => p.Categoria)
+            .Include(p => p.ModoEntrega)
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (produto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        selCategorias = await context.Categorias
+            .OrderBy(x => x.Ordem)
+            .ToListAsync();
+
+        selModosEntrega = await context.ModosEntrega
+            .OrderBy(x => x.Nome)
+            .ToListAsync();
+
+        modoActualId = produto.ModoEntregaId;
+        catActualId = produto.CategoriaId;
+
+        modoActual = produto.ModoEntrega?.Nome;
+        catActual = produto.Categoria?.Nome;
+
+        uriActual = produto.UrlImagem;
+        imgActual = produto.Imagem;
+    }
+
+    private static bool TryGetProdutoImageSrc(Produto p, out string src)
+    {
+        src = string.Empty;
+
+        if (p.Imagem is { Length: > 0 })
+        {
+            src = $"data:image/*;base64,{Convert.ToBase64String(p.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.UrlImagem))
+        {
+            var u = p.UrlImagem!.Trim();
+            if (!u.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("/"))
+            {
+                u = "/" + u;
+            }
+
+            src = u;
+            return true;
+        }
+
+        return false;
+    }
+
+    public async Task UpdateProduto()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(produto!).State = EntityState.Modified;
+
+        try
+        {
+            var nomeExistente = await context.Produtos
+                .AnyAsync(p => p.Nome.ToLower() == produto!.Nome!.ToLower() && p.Id != produto.Id);
+
+            if (nomeExistente)
+            {
+                errorMessage = "Erro: Já existe um produto com o mesmo nome.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (produto!.PrecoBase < 0)
+            {
+                errorMessage = "Erro: O Preço Base não pode ser negativo.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (produto.EmStock < 0)
+            {
+                errorMessage = "Erro: O Stock não pode ser negativo.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (produto.CategoriaId == -1)
+            {
+                errorMessage = "Erro: Selecione uma categoria.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            if (produto.ApenasListagem)
+            {
+                produto.ParaAluguer = false;
+                produto.PrecoBase = 0m;
+                produto.EmStock = 0;
+                produto.Promocao = false;
+                produto.MaisVendido = false;
+                produto.Disponivel = true;
+                produto.ModoEntregaId = null;
+            }
+            else
+            {
+                if (produto.EmStock == 0 && produto.Disponivel)
+                    produto.Disponivel = false;
+
+                if (produto.ModoEntregaId == -1 || produto.ModoEntregaId is null)
+                {
+                    errorMessage = "Erro: Selecione um modo de entrega.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+
+                produto.ModoEntregaId ??= modoActualId;
+            }
+
+            if (produto.CategoriaId == 0)
+                produto.CategoriaId = catActualId;
+
+            if (produto.UrlImagem is null) produto.UrlImagem = uriActual;
+            if (produto.Imagem is null) produto.Imagem = imgActual;
+
+            produto.PercentagemPlataforma = null;
+            produto.Estado = EstadoProduto.Inactivo;
+
+            if (produto.ImageFile != null)
+            {
+                if (produto.ImageFile.Length > (200 * 1024))
+                {
+                    errorMessage = "Erro: A imagem não pode exceder 200 KB.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+
+                var ext = Path.GetExtension(produto.ImageFile.FileName).ToLowerInvariant();
+                if (ext is not (".jpg" or ".jpeg" or ".png"))
+                {
+                    errorMessage = "Erro: Tipo de imagem inválido. Apenas .jpg, .jpeg e .png são permitidos.";
+                    statusClass = "alert-danger";
+                    return;
+                }
+
+                produto.UrlImagem = produto.ImageFile.FileName;
+
+                using var dataStream = new MemoryStream();
+                await produto.ImageFile.CopyToAsync(dataStream);
+                produto.Imagem = dataStream.ToArray();
+            }
+
+            await context.SaveChangesAsync();
+            errorMessage = "Produto editado com sucesso! (A aguardar validação)";
+            statusClass = "alert-success";
+
+            NavigationManager.NavigateTo("/produtos");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro no método Editar produto: {ex.Message}");
+            errorMessage = "Ocorreu um erro ao editar o produto. Tente novamente.";
+            statusClass = "alert-danger";
+        }
+    }
+}

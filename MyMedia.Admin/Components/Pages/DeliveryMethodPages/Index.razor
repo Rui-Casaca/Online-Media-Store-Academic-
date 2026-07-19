@@ -1,0 +1,190 @@
+﻿@page "/modoentregas"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@implements IAsyncDisposable
+
+<PageTitle>Modos de Entrega</PageTitle>
+
+<h1>Lista de Modos de Entrega</h1>
+
+<AddEntityButton Href="/modoEntregas/create"
+                 Text="Adicionar Modo de Entrega"
+                 Title="Novo Modo de Entrega!" />
+
+<SmartFilters Type="FilterType.ModosEntrega"
+              Title="Filtros de Modos de Entrega"
+              Model="filtros"
+              OnApply="AplicarFiltros"
+              OnClear="LimparFiltros"
+              IdPrefix="modosentrega" />
+
+@if (HasItems)
+{
+    <PageSizeSelector Pagination="estadoPaginacao"
+                      Profile="PageSizeProfile.Compact"
+                      Label="Itens por página" />
+}
+
+<div class="mm-grid-shell mm-grid-shell--min">
+    @if (!HasItems)
+    {
+        <div class="mm-empty">
+            <div>
+                <i class="bi bi-truck"></i>
+                <div class="fw-semibold">Ainda não existem Modos de Entrega.</div>
+                <div class="mt-1">Cria o primeiro para começar.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <QuickGrid Items="@modosEntregaQueryable"
+                   @ref="refgrid"
+                   Pagination="@estadoPaginacao"
+                   TableClass="tabelasQuickGrid">
+
+            <PropertyColumn Property="modoEntrega => modoEntrega.Nome" Sortable="true">
+                <ColumnOptions>
+                    <div class="input-group input-group-sm"
+                         @onmousedown:stopPropagation="true"
+                         @onclick:stopPropagation="true">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search"
+                               class="form-control"
+                               autofocus
+                               placeholder="Modo de Entrega"
+                               @bind-value="Pesquisa"
+                               @bind-value:event="oninput" />
+                    </div>
+                </ColumnOptions>
+            </PropertyColumn>
+
+            <PropertyColumn Title="Detalhe"
+                            Property="modoEntrega => modoEntrega.Detalhe"
+                            Sortable="true" />
+
+            <TemplateColumn Title="Ações" Context="modoentrega">
+                <div class="mm-actions">
+                    <a href="@($"modoentregas/edit?id={modoentrega.Id}")" title="Editar" class="me-2">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <a href="@($"modoentregas/details?id={modoentrega.Id}")" title="Detalhes" class="me-2">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a href="@($"modoentregas/delete?id={modoentrega.Id}")" title="Apagar">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </TemplateColumn>
+
+        </QuickGrid>
+
+        <div class="card-footer mt-2">
+            <Paginator State="@estadoPaginacao" />
+        </div>
+    }
+</div>
+
+@code {
+    private FilterModel filtros = new();
+
+    private QuickGrid<ModoEntrega>? refgrid;
+
+    private PaginationState estadoPaginacao = new() { ItemsPerPage = 5 };
+
+    private List<ModoEntrega> modosEntregaList = new();
+    private IQueryable<ModoEntrega> modosEntregaQueryable = Enumerable.Empty<ModoEntrega>().AsQueryable();
+
+    private ApplicationDbContext context = default!;
+
+    private bool HasItems => modosEntregaQueryable?.Any() ?? false;
+
+    private string _pesquisa = string.Empty;
+
+    private string Pesquisa
+    {
+        get => _pesquisa;
+        set
+        {
+            _pesquisa = value ?? string.Empty;
+            FiltrarPesquisa();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+
+        CarregaModosEntrega();
+        ConvertListToQueryable();
+    }
+
+    private IList<ModoEntrega> CarregaModosEntrega()
+    {
+        modosEntregaList = context.ModosEntrega
+            .OrderBy(x => x.Nome)
+            .ThenBy(a => a.Detalhe)
+            .ToList();
+
+        return modosEntregaList;
+    }
+
+    private void ConvertListToQueryable()
+    {
+        modosEntregaQueryable = Enumerable.Empty<ModoEntrega>().AsQueryable();
+
+        if (modosEntregaList is null || !modosEntregaList.Any())
+            return;
+
+        foreach (var modoEntrega in modosEntregaList.OrderBy(_ => _.Id))
+        {
+            modosEntregaQueryable = modosEntregaQueryable.Concat(new[] { modoEntrega }.AsQueryable());
+        }
+    }
+
+    private void FiltrarPesquisa()
+    {
+        if (string.IsNullOrWhiteSpace(_pesquisa))
+        {
+            CarregaModosEntrega();
+            ConvertListToQueryable();
+            return;
+        }
+
+        var result = modosEntregaList
+            .Where(m => !string.IsNullOrWhiteSpace(m.Nome) &&
+                        m.Nome.Contains(_pesquisa, StringComparison.CurrentCultureIgnoreCase))
+            .OrderBy(m => m.Id)
+            .ToList();
+
+        modosEntregaQueryable = result.AsQueryable();
+    }
+
+    private void AplicarFiltros()
+    {
+        modosEntregaQueryable = modosEntregaList
+            .Where(m =>
+                (string.IsNullOrEmpty(filtros.NomeModoEntrega) ||
+                 m.Nome.Contains(filtros.NomeModoEntrega, StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrEmpty(filtros.DetalheModoEntrega) ||
+                 m.Detalhe.Contains(filtros.DetalheModoEntrega, StringComparison.OrdinalIgnoreCase))
+            )
+            .AsQueryable();
+    }
+
+    private void LimparFiltros()
+    {
+        filtros.ClearAll();
+        modosEntregaQueryable = modosEntregaList.AsQueryable();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

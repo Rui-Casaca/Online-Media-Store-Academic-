@@ -1,0 +1,69 @@
+@page "/login-fornecedor"
+
+
+@inject NavigationManager Nav
+@inject IApiService ApiServices
+
+<PageTitle>Login de Fornecedor</PageTitle>
+
+<div class="mm-auth">
+    <div class="mm-auth-card">
+        <div class="mm-auth-header">
+            <h1>Entrar como fornecedor</h1>
+            <p>Gerir catálogo e encomendas com a tua conta empresarial.</p>
+        </div>
+
+        <div class="mm-auth-body">
+            @if (!string.IsNullOrEmpty(mensagemErro))
+            {
+                <div class="alert alert-danger">@mensagemErro</div>
+            }
+
+            <EditForm Model="@LoginModel" OnValidSubmit="@LoginFornecedorAsync" FormName="login-fornecedor">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Email empresarial</label>
+                    <InputText class="form-control" @bind-Value="LoginModel.email" autocomplete="username" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <InputText type="password" class="form-control" @bind-Value="LoginModel.password" autocomplete="current-password" />
+                </div>
+
+                <div class="mm-auth-actions">
+                    <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                        @(isBusy ? "A entrar..." : "Entrar")
+                    </button>
+                    <a class="btn btn-outline-primary" href="/registar-fornecedor">Criar conta empresarial</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginModel LoginModel { get; set; } = new();
+    private string? mensagemErro;
+    private bool isBusy;
+
+    private async Task LoginFornecedorAsync()
+    {
+        isBusy = true;
+        mensagemErro = null;
+
+        var result = await ApiServices.LoginFornecedor(LoginModel);
+        if (result.Success && result.Data == true)
+        {
+            Nav.NavigateTo("/fornecedor/produtos");
+        }
+        else
+        {
+            mensagemErro = result.ErrorMessage ?? "Credenciais inválidas.";
+        }
+
+        isBusy = false;
+    }
+}

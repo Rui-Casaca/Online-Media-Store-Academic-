@@ -1,0 +1,413 @@
+@page "/encomendas"
+
+@inject IUserSessionService UserSessionService
+@inject IApiService Api
+
+<PageTitle>Encomendas</PageTitle>
+
+<div class="mm-page">
+    <div class="mm-page-header">
+        <h1>Encomendas</h1>
+        <p>Acompanha o estado, pagamento e modo de entrega das tuas encomendas.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <div class="alert @statusClass" role="alert">@statusMessage</div>
+    }
+
+    @if (!estaLogado)
+    {
+        <div class="card card-mymedia">
+            <div class="card-body">
+                <h5 class="card-title mb-1">Sessão necessária</h5>
+                <p class="text-muted mb-3">Tens de iniciar sessão como <strong>Cliente</strong> para veres as tuas encomendas.</p>
+                <a class="btn btn-outline-primary" href="/login">Entrar</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="mm-pill">
+                <strong>@encomendas.Count</strong>
+                <span class="mm-muted">total</span>
+            </span>
+            <span class="mm-pill">
+                <strong>@encomendas.Count(e => e.Estado == EstadoEncomenda.Pendente)</strong>
+                <span class="mm-muted">pendentes</span>
+            </span>
+            <span class="mm-pill">
+                <strong>@encomendas.Count(e => e.Estado == EstadoEncomenda.Enviada)</strong>
+                <span class="mm-muted">enviadas</span>
+            </span>
+            <span class="mm-pill">
+                <strong>@encomendas.Count(e => e.Estado == EstadoEncomenda.Cancelada)</strong>
+                <span class="mm-muted">canceladas</span>
+            </span>
+        </div>
+
+        <div class="card card-mymedia">
+            <div class="card-body">
+                <div class="mm-card-header-row">
+                    <h2 class="mm-section-title">Filtros</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-primary" @onclick="AplicarFiltros">Aplicar</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="LimparFiltros">Limpar</button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="estadoFiltro">Estado</label>
+                        <select id="estadoFiltro" class="form-select" @bind="filtroEstadoEncomenda">
+                            <option value="">Todos</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Enviada">Enviada</option>
+                            <option value="Cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="pagasFiltro">Pagamento</label>
+                        <select id="pagasFiltro" class="form-select" @bind="filtroPagas">
+                            <option value="">Todas</option>
+                            <option value="naopagas">Não pagas</option>
+                            <option value="pagas">Pagas</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="dataIniFiltro">Data (início)</label>
+                        <input id="dataIniFiltro" type="date" class="form-control" @bind="filtroDataInicial" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="dataFimFiltro">Data (fim)</label>
+                        <input id="dataFimFiltro" type="date" class="form-control" @bind="filtroDataFinal" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!encomendasFiltradas.Any())
+        {
+            <div class="card card-mymedia">
+                <div class="card-body">
+                    <p class="mb-0 text-muted">Não há encomendas para mostrar com os filtros atuais.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card card-mymedia">
+                <div class="card-body p-0">
+
+                    <div class="mm-table-wrap">
+                        <QuickGrid Items="@encomendasFiltradas" @ref="refgrid" Pagination="@pagination" TableClass="quickgrid">
+                            <PropertyColumn Title="Data" Property="enc => enc.Data" Sortable="true" />
+
+                            <TemplateColumn Title="Estado" Context="enc" Sortable="true">
+                                <span class="badge @EstadoBadge(enc.Estado)">@enc.Estado</span>
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Pagamento" Context="enc" Sortable="true">
+                                @if (enc.PagamentoEfetuado)
+                                {
+                                    <span class="badge bg-success">Pago</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Por pagar</span>
+                                }
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Modo" Context="enc" Sortable="false">
+                                <div style="min-width: 160px; white-space: normal;">
+                                    <div>@(enc.ModoEntrega?.Nome ?? "(a definir)")</div>
+                                    @if (!string.IsNullOrWhiteSpace(enc.ModoEntrega?.Detalhe))
+                                    {
+                                        <div class="text-muted" style="font-size: .85rem;">@enc.ModoEntrega!.Detalhe</div>
+                                    }
+                                </div>
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Itens" Context="enc" Sortable="true">
+                                @enc.ProdutosEncomendados.Count
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Total" Context="enc" Sortable="true">
+                                @ToEuro(CalcularValorEncomenda(enc))
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Morada" Context="enc" Sortable="false">
+                                <div style="min-width: 320px; white-space: normal; word-break: break-word;">
+                                    @($"{enc.Rua}, {enc.Localidade1}, {enc.CodigoPostal}, {enc.Cidade}, {enc.Pais}")
+                                </div>
+                            </TemplateColumn>
+
+                            <TemplateColumn Title="Ações" Context="enc" Sortable="false">
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (!enc.PagamentoEfetuado && enc.Estado == EstadoEncomenda.Pendente)
+                                    {
+                                        <button class="btn btn-success btn-sm" disabled="@busy" @onclick="() => PagarEncomenda(enc)">Pagar</button>
+                                    }
+
+                                    @if (enc.Estado == EstadoEncomenda.Pendente)
+                                    {
+                                        <button class="btn btn-danger btn-sm" disabled="@busy" @onclick="() => CancelarEncomenda(enc)">Cancelar</button>
+                                    }
+
+                                    <button class="btn btn-outline-primary btn-sm" @onclick="() => VerProdutos(enc)">Ver produtos</button>
+                                </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                    </div>
+
+                </div>
+
+                <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="page-size-chooser">
+                        <span class="text-muted">Encomendas por página:</span>
+                        <select class="form-select" style="width: 92px" @bind="pagination.ItemsPerPage">
+                            <option>5</option>
+                            <option>10</option>
+                            <option>20</option>
+                        </select>
+                    </div>
+
+                    <Paginator State="@pagination" />
+                </div>
+            </div>
+        }
+    }
+
+    <AppModal IsOpen="@mostrarModalProdutos"
+              Title="Produtos da encomenda"
+              OnClose="FecharModalProdutos"
+              DialogClass="modal-lg">
+
+        <ChildContent>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th style="width:100px">Qtd</th>
+                        <th style="width:140px">Preço un.</th>
+                        <th style="width:140px">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in produtosDaEncomendaAtual)
+                    {
+                        <tr>
+                            <td>
+                                <div style="font-weight: 800">@item.NomeProduto</div>
+
+                                @if (!string.IsNullOrWhiteSpace(item.DetalheProduto))
+                                {
+                                    <div class="text-muted" style="font-size: .85rem">@item.DetalheProduto</div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(item.NomeCategoria))
+                                {
+                                    <div class="text-muted" style="font-size: .85rem">Categoria: @item.NomeCategoria</div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(item.ModoEntrega))
+                                {
+                                    <div class="text-muted" style="font-size: .85rem">Modo: @item.ModoEntrega</div>
+                                }
+                            </td>
+                            <td>@item.Quantidade</td>
+                            <td>@ToEuro(item.Preco)</td>
+                            <td>@ToEuro(item.Preco * item.Quantidade)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-end mt-3">
+                <span class="mm-pill">
+                    <strong>Total:</strong> @ToEuro(produtosDaEncomendaAtual.Sum(i => i.Preco * i.Quantidade))
+                </span>
+            </div>
+        </ChildContent>
+
+        <Footer>
+            <button class="btn btn-outline-secondary" type="button" @onclick="FecharModalProdutos">Fechar</button>
+        </Footer>
+    </AppModal>
+</div>
+
+@code {
+    private bool estaLogado;
+    private bool busy;
+
+    private string statusMessage = string.Empty;
+    private string statusClass = "alert-info";
+
+    private List<EncomendaViewDTO> encomendas = new();
+    private IQueryable<EncomendaViewDTO> encomendasFiltradas = Enumerable.Empty<EncomendaViewDTO>().AsQueryable();
+
+    private string filtroEstadoEncomenda = string.Empty;
+    private string filtroPagas = string.Empty;
+    private DateTime? filtroDataInicial;
+    private DateTime? filtroDataFinal;
+
+    private PaginationState pagination = new() { ItemsPerPage = 5 };
+    private QuickGrid<EncomendaViewDTO>? refgrid;
+
+    private bool mostrarModalProdutos;
+    private List<EncomendaItemViewDTO> produtosDaEncomendaAtual = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        estaLogado = await UserSessionService.IsUserLoggedIn();
+        if (!estaLogado) return;
+
+        var userId = (await UserSessionService.GetToken())?.UtilizadorId;
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            statusMessage = "Erro ao obter o ID do utilizador.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        var estado = await Api.VerificarEstadoUtilizador(userId);
+        if (estado.Data is null || !estado.Data.IsActive)
+        {
+            statusMessage = "Apenas utilizadores ativos podem visualizar encomendas.";
+            statusClass = "alert-danger";
+            return;
+        }
+
+        await RecarregarEncomendas();
+    }
+
+    private async Task RecarregarEncomendas()
+    {
+        var r = await Api.ObterEncomendasDoUserAsync();
+        if (!r.Success || r.Data is null)
+        {
+            statusMessage = $"Erro ao obter encomendas: {r.ErrorMessage}";
+            statusClass = "alert-danger";
+            encomendas = new();
+            encomendasFiltradas = Enumerable.Empty<EncomendaViewDTO>().AsQueryable();
+            return;
+        }
+
+        encomendas = r.Data;
+        encomendasFiltradas = encomendas.AsQueryable();
+        statusMessage = string.Empty;
+    }
+
+    private void AplicarFiltros()
+    {
+        var q = encomendas.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtroEstadoEncomenda) && Enum.TryParse(filtroEstadoEncomenda, out EstadoEncomenda estado))
+            q = q.Where(e => e.Estado == estado);
+
+        if (!string.IsNullOrWhiteSpace(filtroPagas))
+        {
+            if (filtroPagas == "naopagas") q = q.Where(e => !e.PagamentoEfetuado);
+            if (filtroPagas == "pagas") q = q.Where(e => e.PagamentoEfetuado);
+        }
+
+        if (filtroDataInicial.HasValue)
+            q = q.Where(e => e.Data.Date >= filtroDataInicial.Value.Date);
+
+        if (filtroDataFinal.HasValue)
+            q = q.Where(e => e.Data.Date <= filtroDataFinal.Value.Date);
+
+        encomendasFiltradas = q;
+    }
+
+    private void LimparFiltros()
+    {
+        filtroEstadoEncomenda = string.Empty;
+        filtroPagas = string.Empty;
+        filtroDataInicial = null;
+        filtroDataFinal = null;
+        encomendasFiltradas = encomendas.AsQueryable();
+    }
+
+    private void VerProdutos(EncomendaViewDTO enc)
+    {
+        produtosDaEncomendaAtual = enc.ProdutosEncomendados?.ToList() ?? new List<EncomendaItemViewDTO>();
+        mostrarModalProdutos = true;
+        StateHasChanged();
+    }
+
+    private Task FecharModalProdutos()
+    {
+        mostrarModalProdutos = false;
+        produtosDaEncomendaAtual = new List<EncomendaItemViewDTO>();
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+
+    private async Task PagarEncomenda(EncomendaViewDTO enc)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var r = await Api.PagarEncomendaAsync(enc.Id);
+            if (r.Success)
+            {
+                enc.PagamentoEfetuado = true;
+                enc.PagamentoConfirmadoInternamente = true;
+                statusMessage = $"Pagamento registado na encomenda #{enc.Id}.";
+                statusClass = "alert-success";
+            }
+            else
+            {
+                statusMessage = $"Erro ao pagar encomenda #{enc.Id}: {r.ErrorMessage}";
+                statusClass = "alert-danger";
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CancelarEncomenda(EncomendaViewDTO enc)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var r = await Api.CancelarEncomendaAsync(enc.Id);
+            if (r.Success)
+            {
+                enc.Estado = EstadoEncomenda.Cancelada;
+                statusMessage = $"Encomenda #{enc.Id} cancelada.";
+                statusClass = "alert-success";
+            }
+            else
+            {
+                statusMessage = $"Erro ao cancelar encomenda #{enc.Id}: {r.ErrorMessage}";
+                statusClass = "alert-danger";
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static decimal CalcularValorEncomenda(EncomendaViewDTO enc)
+        => enc.ProdutosEncomendados?.Sum(i => i.Preco * i.Quantidade) ?? 0m;
+
+    private static string ToEuro(decimal value)
+        => value.ToString("C", CultureInfo.GetCultureInfo("pt-PT"));
+
+    private static string EstadoBadge(EstadoEncomenda estado) => estado switch
+    {
+        EstadoEncomenda.Pendente => "bg-warning text-dark",
+        EstadoEncomenda.Enviada => "bg-success",
+        EstadoEncomenda.Cancelada => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

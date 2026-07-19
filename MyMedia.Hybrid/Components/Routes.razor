@@ -1,0 +1,19 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(MauiProgram).Assembly"
+            AdditionalAssemblies="new[] {
+                                        typeof(MyMedia.Rcl.Common.AssemblyMarker).Assembly,
+                                        typeof(MyMedia.Rcl.Products.AssemblyMarker).Assembly
+                                    }">
+        <Found Context="routeData">
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MyMedia.Rcl.Common.Components.Layout.MainLayout)" />
+        </Found>
+
+        <NotFound>
+            <LayoutView Layout="@typeof(MyMedia.Rcl.Common.Components.Layout.MainLayout)">
+                <p>Página não encontrada</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

@@ -1,0 +1,53 @@
+﻿@page "/modoentregas/details"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Detalhes</PageTitle>
+
+<h1>Detalhes do Modo de Entrega</h1>
+
+<hr />
+
+@if (modoentrega is null)
+{
+    <p><em>A Carregar...</em></p>
+}
+else
+{
+    <dl class="row">
+        <dt class="col-sm-2">Nome</dt>
+        <dd class="col-sm-10">@modoentrega.Nome</dd>
+
+        <dt class="col-sm-2">Detalhe</dt>
+        <dd class="col-sm-10">@modoentrega.Detalhe</dd>
+    </dl>
+
+       <div class="mt-3 d-flex gap-2">
+        <EditButton Href="@($"/modoEntregas/edit?id={modoentrega.Id}")" />
+        <DeleteLinkButton Href="@($"/modoEntregas/delete?id={modoentrega.Id}")" />
+        <BackButton Href="/modoEntregas" />
+    </div>
+}
+
+@code {
+    private ModoEntrega? modoentrega;
+
+    [SupplyParameterFromQuery]
+    public int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        modoentrega = await context.ModosEntrega
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (modoentrega is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

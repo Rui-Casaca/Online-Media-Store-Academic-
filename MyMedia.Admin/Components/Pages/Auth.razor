@@ -1,0 +1,15 @@
+﻿@page "/auth"
+
+@attribute [Authorize]
+<PageTitle>Autorização</PageTitle>
+
+<h1>Área autenticada</h1>
+
+<AuthorizeView>
+    <Authorized Context="ctx">
+        <p>Olá, <strong>@ctx.User.Identity?.Name</strong> 👋</p>
+    </Authorized>
+    <NotAuthorized>
+        <p>Não está autenticado.</p>
+    </NotAuthorized>
+</AuthorizeView>

@@ -1,0 +1,371 @@
+﻿@page "/listagens"
+
+@attribute [Authorize(Roles = Roles.Administrador + "," + Roles.Funcionario)]
+
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthStateProvider
+
+@using Microsoft.EntityFrameworkCore
+
+<PageTitle>Listagens</PageTitle>
+
+<h1>Listagens</h1>
+
+<p class="mm-muted">
+    Produtos apenas para mostrar coleções, não podem ser vendidos.
+</p>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="alert @statusClass" role="alert">
+        @statusMessage
+    </div>
+}
+
+<SmartFilters Type="FilterType.Produtos"
+              Title="Filtros de Listagens"
+              Model="filtros"
+              CategoriasOptions="selCategorias.Select(c => c.Nome)"
+              ModosEntregaOptions="selModosEntrega.Select(m => m.Nome)"
+              OnApply="AplicarFiltros"
+              OnClear="LimparFiltros"
+              IdPrefix="listagens" />
+
+@if (HasItems)
+{
+    <PageSizeSelector Pagination="estadoPaginacao"
+                      Profile="PageSizeProfile.Compact"
+                      Label="Itens por página" />
+}
+
+<div class="mm-grid-shell mm-grid-shell--min">
+    @if (!HasItems)
+    {
+        <div class="mm-empty">
+            <div>
+                <i class="bi bi-collection"></i>
+                <div class="fw-semibold">Ainda não existem Listagens.</div>
+                <div class="mt-1">Quando existirem, vão aparecer aqui.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <QuickGrid Items="@listagensQueryable"
+                   @ref="refgrid"
+                   Pagination="@estadoPaginacao"
+                   TableClass="tabelasQuickGrid">
+
+            <TemplateColumn Title="Imagem" Context="produto">
+                @if (TryGetProdutoImageSrc(produto, out var src))
+                {
+                    <img class="img-thumbnail mt-2"
+                         alt=""
+                         src="@src"
+                         style="width:100px;height:100px;object-fit:cover;"
+                         onerror="@ImgErrorJs" />
+
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:none;width:100px;height:100px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.55;"></i>
+                    </div>
+                }
+                else
+                {
+                    <div class="img-thumbnail mt-2"
+                         aria-hidden="true"
+                         style="display:flex;width:100px;height:100px;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.55;"></i>
+                    </div>
+                }
+            </TemplateColumn>
+
+            <PropertyColumn Property="produto => produto.Nome" Sortable="true">
+                <ColumnOptions>
+                    <div class="input-group input-group-sm"
+                         @onmousedown:stopPropagation="true"
+                         @onclick:stopPropagation="true">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search"
+                               class="form-control"
+                               autofocus
+                               placeholder="Nome da listagem"
+                               @bind-value="Pesquisa"
+                               @bind-value:event="oninput" />
+                    </div>
+                </ColumnOptions>
+            </PropertyColumn>
+
+            <PropertyColumn Title="Detalhe" Property="produto => produto.Detalhe" Sortable="true" />
+
+            <TemplateColumn Title="Disponível" Context="produto" Sortable="true">
+                <span>@(produto.Disponivel ? "Sim" : "Não")</span>
+            </TemplateColumn>
+
+            <PropertyColumn Title="Categoria" Property="produto => produto.Categoria.Nome" Sortable="true" />
+
+            <PropertyColumn Title="Origem" Property="produto => produto.Origem" Sortable="true" />
+
+            <TemplateColumn Title="Estado" Context="produto" Sortable="true">
+                <span>@produto.Estado</span>
+            </TemplateColumn>
+
+            <TemplateColumn Title="Ativar" Context="produto">
+                @if (canAtivarListagens)
+                {
+                    @if (produto.Estado == EstadoProduto.Inactivo)
+                    {
+                        <button class="btn btn-primary btn-sm"
+                                title="Ativar listagem"
+                                @onclick="() => AtivarListagem(produto)">
+                            <i class="bi bi-check2-circle"></i>
+                            Ativar
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="text-success">
+                            <i class="bi bi-check2-circle"></i>
+                            Ativo
+                        </span>
+                    }
+                }
+            </TemplateColumn>
+
+            <TemplateColumn Title="Ações" Context="produto">
+                <div class="mm-actions">
+                    <a title="Editar" href="@($"/produtos/edit?id={produto.Id}")" class="me-2">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <a title="Detalhes" href="@($"/produtos/details?id={produto.Id}")" class="me-2">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a title="Apagar" href="@($"/produtos/delete?id={produto.Id}")">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </TemplateColumn>
+
+        </QuickGrid>
+
+        <div class="card-footer mt-2">
+            <Paginator State="@estadoPaginacao" />
+        </div>
+    }
+</div>
+
+@code {
+    private const string ImgErrorJs =
+        "this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }";
+
+    private string statusMessage = string.Empty;
+    private string statusClass = "alert-danger";
+
+    private bool canAtivarListagens = false;
+
+    private FilterModel filtros = new();
+
+    private List<Categoria> selCategorias = new();
+    private List<ModoEntrega> selModosEntrega = new();
+
+    private QuickGrid<Produto>? refgrid;
+    private PaginationState estadoPaginacao = new() { ItemsPerPage = 5 };
+
+    private List<Produto> listagensList = new();
+    private IQueryable<Produto> listagensQueryable = Enumerable.Empty<Produto>().AsQueryable();
+
+    private bool HasItems => listagensList.Count > 0;
+
+    private string _pesquisa = string.Empty;
+
+    private string Pesquisa
+    {
+        get => _pesquisa;
+        set
+        {
+            _pesquisa = value ?? string.Empty;
+            FiltrarPesquisa();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var principal = authState.User;
+
+        canAtivarListagens = principal.IsInRole(Roles.Administrador) || principal.IsInRole(Roles.Funcionario);
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        selCategorias = await db.Categorias
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+
+        selModosEntrega = await db.ModosEntrega
+            .OrderBy(m => m.Nome)
+            .ToListAsync();
+
+        await CarregaListagens();
+        listagensQueryable = listagensList.AsQueryable();
+    }
+
+    private static bool TryGetProdutoImageSrc(Produto p, out string src)
+    {
+        src = string.Empty;
+
+        if (p.Imagem is { Length: > 0 })
+        {
+            src = $"data:image/*;base64,{Convert.ToBase64String(p.Imagem)}";
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.UrlImagem))
+        {
+            var u = p.UrlImagem!.Trim();
+            if (!u.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
+                !u.StartsWith("/"))
+            {
+                u = "/" + u;
+            }
+
+            src = u;
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task CarregaListagens()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        listagensList = await db.Produtos
+            .AsNoTracking()
+            .Where(p => p.ApenasListagem)
+            .Select(p => new Produto
+            {
+                Id = p.Id,
+                Nome = p.Nome,
+                Detalhe = p.Detalhe,
+                Origem = p.Origem,
+
+                UrlImagem = p.UrlImagem,
+                Imagem = p.Imagem,
+
+                Disponivel = p.Disponivel,
+                Estado = p.Estado,
+
+                CategoriaId = p.CategoriaId,
+                Categoria = new Categoria { Nome = p.Categoria.Nome }
+            })
+            .OrderBy(x => x.Categoria!.Nome)
+            .ThenBy(x => x.Nome)
+            .ToListAsync();
+    }
+
+    private void FiltrarPesquisa()
+    {
+        if (string.IsNullOrWhiteSpace(_pesquisa))
+        {
+            listagensQueryable = listagensList.AsQueryable();
+            return;
+        }
+
+        listagensQueryable = listagensList
+            .Where(p => !string.IsNullOrEmpty(p.Nome) &&
+                        p.Nome.Contains(_pesquisa, StringComparison.CurrentCultureIgnoreCase))
+            .AsQueryable();
+    }
+
+    private void AplicarFiltros()
+    {
+        listagensQueryable = listagensList
+            .Where(p =>
+                (string.IsNullOrEmpty(filtros.NomeProduto) ||
+                 (!string.IsNullOrEmpty(p.Nome) &&
+                  p.Nome.Contains(filtros.NomeProduto, StringComparison.OrdinalIgnoreCase))) &&
+
+                (string.IsNullOrEmpty(filtros.Categoria) ||
+                 (p.Categoria != null && p.Categoria.Nome == filtros.Categoria)) &&
+
+                (string.IsNullOrEmpty(filtros.EstadoProduto) ||
+                 p.Estado.ToString() == filtros.EstadoProduto) &&
+
+                (string.IsNullOrEmpty(filtros.Disponivel) ||
+                 p.Disponivel.ToString().ToLower() == filtros.Disponivel.ToLower()) &&
+
+                (string.IsNullOrEmpty(filtros.Origem) ||
+                 (!string.IsNullOrEmpty(p.Origem) &&
+                  p.Origem.Contains(filtros.Origem, StringComparison.OrdinalIgnoreCase)))
+            )
+            .AsQueryable();
+
+        FiltrarPesquisa();
+    }
+
+    private void LimparFiltros()
+    {
+        filtros.ClearAll();
+        listagensQueryable = listagensList.AsQueryable();
+        FiltrarPesquisa();
+    }
+
+    private async Task AtivarListagem(Produto listagemUi)
+    {
+        try
+        {
+            if (!canAtivarListagens)
+            {
+                statusMessage = "Erro: Sem permissões para ativar listagens.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            var prod = await db.Produtos.FirstOrDefaultAsync(x => x.Id == listagemUi.Id);
+            if (prod is null)
+            {
+                statusMessage = "Erro: Listagem não encontrada.";
+                statusClass = "alert-danger";
+                return;
+            }
+
+            prod.Estado = EstadoProduto.Activo;
+
+            if (prod.PercentagemPlataforma is null)
+                prod.PercentagemPlataforma = 0m;
+
+            await db.SaveChangesAsync();
+
+            var local = listagensList.FirstOrDefault(p => p.Id == listagemUi.Id);
+            if (local is not null)
+                local.Estado = EstadoProduto.Activo;
+
+            statusMessage = "Listagem ativada com sucesso.";
+            statusClass = "alert-success";
+
+            AplicarFiltros();
+
+            if (refgrid is not null)
+                await refgrid.RefreshDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[AtivarListagem] {ex.Message}");
+            statusMessage = "Erro ao ativar listagem.";
+            statusClass = "alert-danger";
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+}

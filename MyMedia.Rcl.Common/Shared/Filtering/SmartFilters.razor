@@ -1,0 +1,181 @@
+<div class="@CardClass">
+    <div class="card-header">@Title</div>
+
+    <div class="card-body">
+        @* FAVORITOS *@
+        @if (Type == FilterType.ClientFavorites)
+        {
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_nome")">Nome</label>
+                    <input id="@($"{IdPrefix}_nome")" class="form-control"
+                           placeholder="Filtrar por Nome"
+                           @bind="Model.Nome" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_cat")">Categoria</label>
+                    <select id="@($"{IdPrefix}_cat")" class="form-select" @bind="Model.Categoria">
+                        <option value="">Todas</option>
+                        @foreach (var c in CategoriasOptions)
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_disp")">Disponível</label>
+                    <select id="@($"{IdPrefix}_disp")" class="form-select" @bind="Model.Disponivel">
+                        <option value="">Todos</option>
+                        <option value="true">Sim</option>
+                        <option value="false">Não</option>
+                    </select>
+                </div>
+            </div>
+        }
+
+        @* CARRINHO *@
+        @if (Type == FilterType.ClientCart)
+        {
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_nome")">Nome</label>
+                    <input id="@($"{IdPrefix}_nome")" class="form-control"
+                           placeholder="Filtrar por Nome"
+                           @bind="Model.Nome" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_cat")">Categoria</label>
+                    <select id="@($"{IdPrefix}_cat")" class="form-select" @bind="Model.Categoria">
+                        <option value="">Todas</option>
+                        @foreach (var c in CategoriasOptions)
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_modo")">Modo disponibilização</label>
+                    <select id="@($"{IdPrefix}_modo")" class="form-select" @bind="Model.ModoEntrega">
+                        <option value="">Todos</option>
+                        @foreach (var m in ModosEntregaOptions)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+
+        @* ENCOMENDAS (CLIENTE) *@
+        @if (Type == FilterType.ClientOrders)
+        {
+            <div class="row g-3">
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_estado")">Estado</label>
+                    <select id="@($"{IdPrefix}_estado")" class="form-select" @bind="Model.EstadoEncomenda">
+                        <option value="">Todos</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Enviada">Enviada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_pagas")">Pagamento</label>
+                    <select id="@($"{IdPrefix}_pagas")" class="form-select" @bind="Model.Pagas">
+                        <option value="">Todas</option>
+                        <option value="naopagas">Não pagas</option>
+                        <option value="pagas">Pagas</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_ini")">Data (início)</label>
+                    <input id="@($"{IdPrefix}_ini")" type="date" class="form-control" @bind="Model.DataInicial" />
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_fim")">Data (fim)</label>
+                    <input id="@($"{IdPrefix}_fim")" type="date" class="form-control" @bind="Model.DataFinal" />
+                </div>
+            </div>
+        }
+
+        @* VENDAS (FORNECEDOR) *@
+        @if (Type == FilterType.SupplierSales)
+        {
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="@($"{IdPrefix}_prod")">Produto</label>
+                    <input id="@($"{IdPrefix}_prod")" class="form-control"
+                           placeholder="Ex.: Blu-ray, Vinil..."
+                           @bind="Model.Produto" />
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_ini")">Data (início)</label>
+                    <input id="@($"{IdPrefix}_ini")" type="date" class="form-control" @bind="Model.DataInicial" />
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="@($"{IdPrefix}_fim")">Data (fim)</label>
+                    <input id="@($"{IdPrefix}_fim")" type="date" class="form-control" @bind="Model.DataFinal" />
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label">Opções</label>
+                    <div class="d-flex flex-column gap-1">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" @bind="Model.IncluirNaoPagas" />
+                            <span class="form-check-label">Incluir não pagas</span>
+                        </label>
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" @bind="Model.IncluirCanceladas" />
+                            <span class="form-check-label">Incluir canceladas</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row mt-3">
+            <div class="col-12 text-end">
+                <button class="btn btn-primary btn-sm me-2" @onclick="OnApply">
+                    @ApplyText
+                </button>
+
+                <button class="btn btn-outline-secondary btn-sm" @onclick="OnClearClicked">
+                    @ClearText
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Filtros";
+    [Parameter] public string ApplyText { get; set; } = "Aplicar";
+    [Parameter] public string ClearText { get; set; } = "Limpar";
+
+    [Parameter] public string CardClass { get; set; } = "card mb-4";
+    [Parameter] public string IdPrefix { get; set; } = "f";
+
+    [Parameter, EditorRequired] public FilterType Type { get; set; }
+    [Parameter, EditorRequired] public FilterModel Model { get; set; } = default!;
+
+    [Parameter] public IEnumerable<string> CategoriasOptions { get; set; } = Array.Empty<string>();
+    [Parameter] public IEnumerable<string> ModosEntregaOptions { get; set; } = Array.Empty<string>();
+
+    [Parameter, EditorRequired] public EventCallback OnApply { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnClear { get; set; }
+
+    private async Task OnClearClicked()
+    {
+        Model.ClearAll();
+        await OnClear.InvokeAsync();
+    }
+}

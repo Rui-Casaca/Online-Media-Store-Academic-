@@ -1,0 +1,232 @@
+@page "/fornecedor/vendas"
+
+@inject IUserSessionService UserSessionService
+@inject IApiService Api
+
+<PageTitle>Histórico de vendas</PageTitle>
+
+<div class="mm-page">
+    <PageHeader Title="Histórico de Vendas"
+                Subtitle="Consulta as vendas já efetuadas dos teus produtos." />
+
+    <StatusAlert Message="@statusMessage" CssClass="@statusClass" />
+
+    @if (!estaLogadoComoFornecedor)
+    {
+        <div class="card card-mymedia">
+            <div class="card-body">
+                <h5 class="card-title mb-1">Sessão necessária</h5>
+                <p class="text-muted mb-3">Tens de iniciar sessão como <strong>Fornecedor</strong> para veres as tuas vendas.</p>
+                <a class="btn btn-outline-primary" href="/login-fornecedor">Entrar</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @if (!fornecedorAtivo)
+        {
+            <div class="alert alert-warning">
+                A tua conta está <strong>pendente</strong> de validação pelo administrador.
+                Enquanto não estiver <strong>Activa</strong>, não consegues consultar o histórico de vendas.
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                <span class="mm-pill">
+                    <strong>@vendas.Count</strong>
+                    <span class="mm-muted">linhas</span>
+                </span>
+                <span class="mm-pill">
+                    <strong>@vendas.Select(v => v.EncomendaId).Distinct().Count()</strong>
+                    <span class="mm-muted">encomendas</span>
+                </span>
+                <span class="mm-pill">
+                    <strong>@ToEuro(vendas.Sum(v => v.TotalLinha))</strong>
+                    <span class="mm-muted">total (linhas)</span>
+                </span>
+            </div>
+
+            <SmartFilters Type="FilterType.SupplierSales"
+                          Model="@filtros"
+                          OnApply="Aplicar"
+                          OnClear="LimparFiltros"
+                          Title="Filtros"
+                          ApplyText="Aplicar"
+                          ClearText="Limpar"
+                          IdPrefix="sales" />
+
+            @if (isLoading)
+            {
+                <p><em>A carregar...</em></p>
+            }
+            else if (!vendasFiltradas.Any())
+            {
+                <div class="card card-mymedia">
+                    <div class="card-body">
+                        <p class="mb-0 text-muted">Não há vendas para mostrar com os filtros atuais.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card card-mymedia mm-table-card">
+                    <div class="card-body p-0">
+                        <div class="mm-table-wrap">
+                            <QuickGrid Items="@vendasFiltradas" @ref="refgrid" Pagination="@pagination" TableClass="quickgrid">
+                                <PropertyColumn Title="Data" Property="v => v.Data" Sortable="true" />
+                                <PropertyColumn Title="Encomenda" Property="v => v.EncomendaId" Sortable="true" />
+                                <PropertyColumn Title="Produto" Property="v => v.NomeProduto" Sortable="true" />
+
+                                <TemplateColumn Title="Categoria" Context="v" Sortable="true">
+                                    @(string.IsNullOrWhiteSpace(v.NomeCategoria) ? "-" : v.NomeCategoria)
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Estado" Context="v" Sortable="true">
+                                    <span class="badge @EstadoBadge(v.Estado)">@v.Estado</span>
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Pagamento" Context="v" Sortable="true">
+                                    @if (v.PagamentoEfetuado && v.PagamentoConfirmadoInternamente)
+                                    {
+                                        <span class="badge bg-success">Pago</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Por pagar</span>
+                                    }
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Qtd" Context="v" Sortable="true">
+                                    @(decimal.ToInt32(Math.Round(v.Quantidade, 0, MidpointRounding.AwayFromZero)))
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Preço" Context="v" Sortable="true">@ToEuro(v.PrecoUnitario)</TemplateColumn>
+                                <TemplateColumn Title="Total" Context="v" Sortable="true">@ToEuro(v.TotalLinha)</TemplateColumn>
+                            </QuickGrid>
+                        </div>
+
+                        <div class="p-3">
+                            <GridFooter Pagination="@pagination"
+                                        ItemsPerPageLabel="Linhas por página:"
+                                        ItemsPerPageOptions="new[] { 10, 20, 50 }" />
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    private bool estaLogadoComoFornecedor;
+    private bool fornecedorAtivo = true;
+    private bool isLoading = true;
+
+    private string statusMessage = string.Empty;
+    private string statusClass = "alert-danger";
+
+    private List<VendaFornecedorLinhaViewDTO> vendas = new();
+    private IQueryable<VendaFornecedorLinhaViewDTO> vendasFiltradas = Enumerable.Empty<VendaFornecedorLinhaViewDTO>().AsQueryable();
+
+    private FilterModel filtros = new();
+
+    private PaginationState pagination = new() { ItemsPerPage = 10 };
+    private QuickGrid<VendaFornecedorLinhaViewDTO>? refgrid;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+
+        estaLogadoComoFornecedor = await UserSessionService.IsFornecedorAsync();
+        if (!estaLogadoComoFornecedor)
+        {
+            isLoading = false;
+            return;
+        }
+
+        var token = await UserSessionService.GetToken();
+        if (token is null || string.IsNullOrWhiteSpace(token.UtilizadorId))
+        {
+            estaLogadoComoFornecedor = false;
+            isLoading = false;
+            return;
+        }
+
+        var estado = await Api.VerificarEstadoUtilizador(token.UtilizadorId);
+        fornecedorAtivo = estado.Success && estado.Data?.IsActive == true;
+
+        if (fornecedorAtivo)
+            await Aplicar(); 
+
+        isLoading = false;
+    }
+
+    private async Task CarregarAsync()
+    {
+        statusMessage = string.Empty;
+        statusClass = "alert-danger";
+
+        var r = await Api.ObterHistoricoVendasFornecedorAsync(filtros.IncluirNaoPagas, filtros.IncluirCanceladas);
+        if (!r.Success || r.Data is null)
+        {
+            vendas = new List<VendaFornecedorLinhaViewDTO>();
+            vendasFiltradas = vendas.AsQueryable();
+
+            statusMessage = r.ErrorMessage ?? "Erro ao carregar histórico de vendas.";
+            if (r.StatusCode.HasValue)
+                statusMessage += $" (HTTP {r.StatusCode.Value})";
+
+            return;
+        }
+
+        vendas = r.Data;
+        AplicarFiltrosLocal();
+    }
+
+    private async Task Aplicar()
+    {
+        isLoading = true;
+
+        await CarregarAsync();
+
+        isLoading = false;
+
+        await pagination.SetCurrentPageIndexAsync(0);
+        if (refgrid is not null)
+            await refgrid.RefreshDataAsync();
+    }
+
+    private async Task LimparFiltros()
+    {
+        await Aplicar();
+    }
+
+    private void AplicarFiltrosLocal()
+    {
+        var q = vendas.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtros.Produto))
+            q = q.Where(v => (v.NomeProduto ?? "").Contains(filtros.Produto, StringComparison.OrdinalIgnoreCase));
+
+        if (filtros.DataInicial.HasValue)
+            q = q.Where(v => v.Data.Date >= filtros.DataInicial.Value.Date);
+
+        if (filtros.DataFinal.HasValue)
+            q = q.Where(v => v.Data.Date <= filtros.DataFinal.Value.Date);
+
+        vendasFiltradas = q;
+    }
+
+    private static string EstadoBadge(EstadoEncomenda estado)
+        => estado switch
+        {
+            EstadoEncomenda.Pendente => "bg-warning text-dark",
+            EstadoEncomenda.Enviada => "bg-info text-dark",
+            EstadoEncomenda.Cancelada => "bg-danger",
+            _ => "bg-secondary"
+        };
+
+    private static string ToEuro(decimal value)
+        => value.ToString("C", CultureInfo.GetCultureInfo("pt-PT"));
+}

@@ -1,0 +1,154 @@
+@page "/ajuda"
+<PageTitle>Ajuda</PageTitle>
+
+<div class="mm-container mm-page">
+    <header class="mm-page-header">
+        <h1>Ajuda</h1>
+        <p>Guia rápido para Clientes e Fornecedores no MyMEDIA.</p>
+    </header>
+
+    <div class="row g-4">
+        <!-- COMO FUNCIONA (visão geral) -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Como funciona</span>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>
+                            <strong>Navegação sem login:</strong> podes navegar no catálogo e adicionar ao carrinho/favoritos como anónimo.
+                        </li>
+                        <li>
+                            <strong>Login só quando necessário:</strong> a autenticação é pedida nas operações que precisam de associação a um utilizador
+                            (ex.: finalizar compra, consultar encomendas e gerir dados pessoais).
+                        </li>
+                        <li>
+                            <strong>Fornecedores e produtos podem estar pendentes:</strong> fornecedor e produtos novos/editados podem exigir validação no Backoffice antes de ficarem ativos/visíveis.
+                        </li>
+                        <li>
+                            <strong>Listagens/Coleções:</strong> produtos “apenas para exibição” não são vendáveis e não entram em carrinho/encomendas.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLIENTE -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-person-fill"></i>
+                    <span>Cliente</span>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li><strong>Catálogo:</strong> navega por categorias e abre detalhes do produto.</li>
+                        <li><strong>Favoritos:</strong> guarda produtos para compra futura.</li>
+                        <li><strong>Carrinho:</strong> ajusta quantidades e remove itens.</li>
+                        <li><strong>Finalizar:</strong> ao encomendar, o sistema pede login (JWT) se ainda não estiveres autenticado.</li>
+                        <li><strong>Pagamento:</strong> o pagamento é simulado no fluxo do projeto; podes acompanhar no histórico.</li>
+                    </ol>
+
+                    <hr class="my-3" />
+                    <div class="small text-muted">
+                        <strong>Nota sobre preços:</strong> o preço mostrado ao cliente é o preço final (preço base do fornecedor + % da plataforma).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORNECEDOR -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Fornecedor</span>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li><strong>Entrar (fornecedor):</strong> usa <code>/login-fornecedor</code>.</li>
+                        <li><strong>Validação:</strong> após registo, a conta pode ficar <em>pendente</em> até ser ativada no Backoffice.</li>
+                        <li><strong>Gestão de produtos:</strong> cria/edita/removes apenas os teus produtos.</li>
+                        <li><strong>Visibilidade:</strong> produtos novos/editados podem ficar pendentes/invisíveis até validação.</li>
+                        <li><strong>Vendas:</strong> consulta histórico de vendas (linhas de encomenda dos teus produtos).</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTAS DE DEMONSTRAÇÃO -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-key"></i>
+                    <span>Contas de demonstração (Frontend)</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Perfil</th>
+                                    <th>Email</th>
+                                    <th>Password</th>
+                                    <th>Onde usar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Cliente</td>
+                                    <td><code>cliente@isec.pt</code></td>
+                                    <td><code>Cliente.25</code></td>
+                                    <td>Frontend</td>
+                                </tr>
+                                <tr>
+                                    <td>Fornecedor (ativo)</td>
+                                    <td><code>fornecedor.ativo@isec.pt</code></td>
+                                    <td><code>Fornecedor.25</code></td>
+                                    <td>Frontend</td>
+                                </tr>
+                                <tr>
+                                    <td>Fornecedor (pendente)</td>
+                                    <td><code>fornecedor.pendente@isec.pt</code></td>
+                                    <td><code>Fornecedor.25</code></td>
+                                    <td>Frontend</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        O fornecedor pendente pode autenticar, mas fica limitado nas ações de gestão até ativação.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROBLEMAS COMUNS -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-life-preserver"></i>
+                    <span>Problemas comuns</span>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Não aparece “Encomendar”?</strong> Confirma se estás autenticado e se a conta está ativa (quando aplicável).</li>
+                        <li><strong>Fornecedor não consegue gerir produtos?</strong> Pode estar <em>pendente</em> (precisa ativação no Backoffice).</li>
+                        <li><strong>Produto não aparece no catálogo?</strong> Pode estar pendente/inativo, ou pode ser “ApenasListagem” (coleção).</li>
+                        <li><strong>Erro inesperado?</strong> Atualiza a página e tenta novamente; se persistir, reporta aos autores do projeto.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTA TÉCNICA -->
+        <div class="col-12">
+            <div class="alert alert-info mb-0">
+                <strong>Nota:</strong> a API tem Swagger para validação/demonstração técnica — o uso normal é sempre via Frontend.
+            </div>
+        </div>
+    </div>
+</div>

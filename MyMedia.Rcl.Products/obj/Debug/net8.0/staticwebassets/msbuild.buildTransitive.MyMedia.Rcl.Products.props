@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\buildMultiTargeting\MyMedia.Rcl.Products.props" />
+</Project>

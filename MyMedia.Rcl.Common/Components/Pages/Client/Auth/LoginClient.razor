@@ -1,0 +1,90 @@
+@page "/login"
+@page "/modalogin"
+
+@inject NavigationManager Nav
+@inject IApiService ApiServices
+
+<PageTitle>Login</PageTitle>
+
+<div class="mm-auth">
+    <div class="mm-auth-card">
+        <div class="mm-auth-header">
+            <h1>Entrar</h1>
+            <p>Bem-vindo de volta. Faz login para continuares.</p>
+        </div>
+
+        <div class="mm-auth-body">
+            @if (!string.IsNullOrWhiteSpace(mensagemErro))
+            {
+                <div class="alert alert-danger" role="alert">@mensagemErro</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(mensagemSucesso))
+            {
+                <div class="alert alert-success" role="alert">@mensagemSucesso</div>
+            }
+
+            <EditForm Model="@LoginModel" OnValidSubmit="@LoginUser" FormName="login-client">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label" for="mmLoginEmail">Email</label>
+                    <InputText id="mmLoginEmail" class="form-control" @bind-Value="LoginModel.email" autocomplete="username" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="mmLoginPass">Password</label>
+                    <InputText id="mmLoginPass" type="password" class="form-control" @bind-Value="LoginModel.password" autocomplete="current-password" />
+                </div>
+
+                <div class="mm-auth-actions">
+                    <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                        @(isBusy ? "A entrar..." : "Entrar")
+                    </button>
+                    <a class="btn btn-outline-primary" href="/registaruser">Criar conta</a>
+                    <a class="btn btn-outline-primary" href="/login-fornecedor">Sou fornecedor</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginModel LoginModel { get; set; } = new();
+    [SupplyParameterFromQuery] public string? returnUrl { get; set; }
+
+    private string? mensagemErro;
+    private string? mensagemSucesso;
+    private bool isBusy;
+
+    private async Task LoginUser()
+    {
+        try
+        {
+            isBusy = true;
+            mensagemErro = null;
+            mensagemSucesso = null;
+
+            var result = await ApiServices.Login(LoginModel);
+            if (result.Success && result.Data == true)
+            {
+                mensagemSucesso = "Login efetuado com sucesso.";
+                var target = string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl!;
+                await Task.Delay(650); 
+                Nav.NavigateTo(target);
+            }
+            else
+            {
+                mensagemErro = result.ErrorMessage ?? "Credenciais inválidas.";
+            }
+        }
+        catch
+        {
+            mensagemErro = "Ocorreu um erro. Por favor, tenta novamente.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

@@ -1,0 +1,297 @@
+﻿<div class="card mb-4">
+    <div class="card-header">@Title</div>
+    <div class="card-body">
+
+        @* USERS *@
+        @if (Type == FilterType.Users)
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="@($"{IdPrefix}_nome")">Nome:</label>
+                    <input id="@($"{IdPrefix}_nome")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.Nome"
+                           placeholder="Filtrar Nome" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="@($"{IdPrefix}_apelido")">Apelido:</label>
+                    <input id="@($"{IdPrefix}_apelido")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.Apelido"
+                           placeholder="Filtrar Apelido" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="@($"{IdPrefix}_email")">Email:</label>
+                    <input id="@($"{IdPrefix}_email")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.Email"
+                           placeholder="Filtrar Email" />
+                </div>
+            </div>
+        }
+
+        @* ENCOMENDAS *@
+        @if (Type == FilterType.Encomendas)
+        {
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_emailCli")">E-mail do Cliente:</label>
+                    <input id="@($"{IdPrefix}_emailCli")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.EmailCliente"
+                           placeholder="Filtrar por E-mail" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_nomeCli")">Nome do Cliente:</label>
+                    <input id="@($"{IdPrefix}_nomeCli")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.NomeCliente"
+                           placeholder="Filtrar por Nome" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_apelidoCli")">Apelido do Cliente:</label>
+                    <input id="@($"{IdPrefix}_apelidoCli")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.ApelidoCliente"
+                           placeholder="Filtrar por Apelido" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_nif")">NIF do Cliente:</label>
+                    <input id="@($"{IdPrefix}_nif")"
+                           type="number"
+                           class="form-control form-control-sm"
+                           @bind="Model.NifCliente"
+                           placeholder="Filtrar por NIF" />
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_estado")">Estado:</label>
+                    <select id="@($"{IdPrefix}_estado")"
+                            class="form-select form-select-sm"
+                            @bind="Model.EstadoEncomenda">
+                        <option value="">Todos</option>
+                        @foreach (EstadoEncomenda estado in Enum.GetValues(typeof(EstadoEncomenda)))
+                        {
+                            <option value="@estado.ToString()">@estado.EstadoEntrega()</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_pago")">Pago:</label>
+                    <select id="@($"{IdPrefix}_pago")"
+                            class="form-select form-select-sm"
+                            @bind="Model.Pagamento">
+                        <option value="">Todos</option>
+                        <option value="true">Pago</option>
+                        <option value="false">Não Pago</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_confirmado")">Pagamento Confirmado:</label>
+                    <select id="@($"{IdPrefix}_confirmado")"
+                            class="form-select form-select-sm"
+                            @bind="Model.PagamentoInterno">
+                        <option value="">Todos</option>
+                        <option value="true">Confirmado</option>
+                        <option value="false">Por Confirmar</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_data")">Data:</label>
+                    <input id="@($"{IdPrefix}_data")"
+                           type="date"
+                           class="form-control form-control-sm mm-date"
+                           @bind="Model.DataEncomenda" />
+                </div>
+
+                <div class="col-md-3 mt-3">
+                    <label for="@($"{IdPrefix}_produto")">Contém Produto:</label>
+                    <input id="@($"{IdPrefix}_produto")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.ProdutoEncomenda"
+                           placeholder="Nome do Produto" />
+                </div>
+            </div>
+        }
+
+        @* CATEGORIAS *@
+        @if (Type == FilterType.Categorias)
+        {
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="@($"{IdPrefix}_nomeCat")">Nome:</label>
+                    <input id="@($"{IdPrefix}_nomeCat")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.NomeCategoria"
+                           placeholder="Filtrar por Nome" />
+                </div>
+
+                <div class="col-md-6">
+                    <label for="@($"{IdPrefix}_catPai")">Categoria Pai:</label>
+                    <select id="@($"{IdPrefix}_catPai")"
+                            class="form-select form-select-sm"
+                            @bind="Model.CategoriaPai">
+                        <option value="">Todas</option>
+                        @foreach (var opt in CategoriaPaiOptions)
+                        {
+                            <option value="@opt">@opt</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+
+        @* MODOS ENTREGA *@
+        @if (Type == FilterType.ModosEntrega)
+        {
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="@($"{IdPrefix}_nomeEnt")">Nome:</label>
+                    <input id="@($"{IdPrefix}_nomeEnt")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.NomeModoEntrega"
+                           placeholder="Filtrar por Nome" />
+                </div>
+
+                <div class="col-md-6">
+                    <label for="@($"{IdPrefix}_detalheEnt")">Detalhe:</label>
+                    <input id="@($"{IdPrefix}_detalheEnt")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.DetalheModoEntrega"
+                           placeholder="Filtrar por Detalhe" />
+                </div>
+            </div>
+        }
+
+        @* PRODUTOS *@
+        @if (Type == FilterType.Produtos)
+        {
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_nomeProd")">Nome:</label>
+                    <input id="@($"{IdPrefix}_nomeProd")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.NomeProduto"
+                           placeholder="Filtrar por Nome" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_catProd")">Categoria:</label>
+                    <select id="@($"{IdPrefix}_catProd")"
+                            class="form-select form-select-sm"
+                            @bind="Model.Categoria">
+                        <option value="">Todas</option>
+                        @foreach (var c in CategoriasOptions)
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_modoProd")">Modo de Entrega:</label>
+                    <select id="@($"{IdPrefix}_modoProd")"
+                            class="form-select form-select-sm"
+                            @bind="Model.ModoEntrega">
+                        <option value="">Todos</option>
+                        @foreach (var m in ModosEntregaOptions)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_estadoProd")">Estado:</label>
+                    <select id="@($"{IdPrefix}_estadoProd")"
+                            class="form-select form-select-sm"
+                            @bind="Model.EstadoProduto">
+                        <option value="">Todos</option>
+                        @foreach (var e in Enum.GetValues(typeof(EstadoProduto)).Cast<EstadoProduto>())
+                        {
+                            <option value="@e.ToString()">@e.ToString()</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_disp")">Disponível:</label>
+                    <select id="@($"{IdPrefix}_disp")"
+                            class="form-select form-select-sm"
+                            @bind="Model.Disponivel">
+                        <option value="">Todos</option>
+                        <option value="true">Sim</option>
+                        <option value="false">Não</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="@($"{IdPrefix}_origem")">Origem:</label>
+                    <input id="@($"{IdPrefix}_origem")"
+                           type="text"
+                           class="form-control form-control-sm"
+                           @bind="Model.Origem"
+                           placeholder="Filtrar por Origem" />
+                </div>
+            </div>
+        }
+
+        <div class="row mt-3">
+            <div class="col-md-12 text-end">
+                <button class="btn btn-primary btn-sm me-2" @onclick="OnApply">
+                    <i class="bi bi-funnel"></i> @ApplyText
+                </button>
+
+                <button class="btn btn-secondary btn-sm" @onclick="OnClearClicked">
+                    <i class="bi bi-x-circle"></i> @ClearText
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Filtros";
+    [Parameter] public string ApplyText { get; set; } = "Aplicar Filtros";
+    [Parameter] public string ClearText { get; set; } = "Limpar";
+    [Parameter] public string IdPrefix { get; set; } = "f";
+
+    [Parameter, EditorRequired] public FilterType Type { get; set; }
+    [Parameter, EditorRequired] public FilterModel Model { get; set; } = default!;
+
+    [Parameter] public IEnumerable<string> CategoriasOptions { get; set; } = Array.Empty<string>();
+    [Parameter] public IEnumerable<string> ModosEntregaOptions { get; set; } = Array.Empty<string>();
+    [Parameter] public IEnumerable<string> CategoriaPaiOptions { get; set; } = Array.Empty<string>();
+
+    [Parameter, EditorRequired] public EventCallback OnApply { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnClear { get; set; }
+
+    private async Task OnClearClicked()
+    {
+        Model.ClearAll();
+        await OnClear.InvokeAsync();
+    }
+}

@@ -1,0 +1,86 @@
+@implements IDisposable
+
+@inject IUserSessionService UserSessionService
+@inject IFavoritosTemporariosServices FavoritosTemporariosService
+@inject ICarrinhosComprasTemporarioServices CarrinhoTemporarioService
+@inject NavigationManager Nav
+
+<div class="mm-dropdown @Class">
+    <button type="button" class="@BtnAccount" @onclick="Toggle" title="Conta">
+        <span class="mm-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+                <path fill="currentColor"
+                      d="M12 12a4 4 0 10-4-4 4 4 0 004 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+            </svg>
+        </span>
+        Conta <span class="ms-1">?</span>
+    </button>
+
+    @if (isOpen)
+    {
+        <div class="mm-dropdown-backdrop" @onclick="Close"></div>
+
+        <div class="mm-dropdown-menu">
+            <a href="/perfil" @onclick="Close">Perfil</a>
+            <a href="/encomendas" @onclick="Close">Encomendas</a>
+            <a href="/habituais" @onclick="Close">Favoritos</a>
+
+            @if (IsFornecedor)
+            {
+                <hr />
+                <a href="/fornecedor/produtos" @onclick="Close">Gestão de produtos</a>
+                <a href="/fornecedor/vendas" @onclick="Close">Histórico de vendas</a>
+            }
+
+            <hr />
+            <button class="mm-dropdown-danger" type="button" @onclick="Logout" disabled="@busy">
+                @(busy ? "A sair..." : "Sair")
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public bool IsAuthenticated { get; set; }
+    [Parameter] public bool IsFornecedor { get; set; }
+    [Parameter] public bool Small { get; set; } = true;
+    [Parameter] public string? Class { get; set; }
+
+    private bool isOpen;
+    private bool busy;
+
+    private string BtnAccount => Small ? "btn btn-outline-primary btn-sm" : "btn btn-outline-primary";
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        isOpen = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Toggle() => isOpen = !isOpen;
+    private void Close() => isOpen = false;
+
+    private async Task Logout()
+    {
+        if (busy) return;
+        busy = true;
+
+        await FavoritosTemporariosService.LimparProdutosFavoritos();
+        await CarrinhoTemporarioService.LimparProdutosCarrinho();
+        await CarrinhoTemporarioService.RestoreCarrinhoDesatualizado();
+        await UserSessionService.Logout();
+
+        isOpen = false;
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

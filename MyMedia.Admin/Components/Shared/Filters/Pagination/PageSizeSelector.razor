@@ -1,0 +1,23 @@
+﻿<div class="d-flex align-items-center gap-2">
+    <span class="fw-semibold">@Label:</span>
+
+    <select class="form-select form-select-sm"
+            style="width:auto;"
+            @bind="Pagination.ItemsPerPage">
+        @foreach (var size in PageSizeProfileProvider.Get(Profile))
+        {
+            <option value="@size">@size</option>
+        }
+    </select>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public PaginationState Pagination { get; set; } = default!;
+
+    [Parameter]
+    public PageSizeProfile Profile { get; set; } = PageSizeProfile.Compact;
+
+    [Parameter]
+    public string Label { get; set; } = "Itens por página";
+}

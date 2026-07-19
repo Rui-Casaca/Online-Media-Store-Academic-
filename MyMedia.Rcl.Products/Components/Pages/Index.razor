@@ -1,0 +1,208 @@
+@page "/categorias"
+@page "/catalogo"
+
+@inject IApiService ApiServices
+
+<PageTitle>Catálogo</PageTitle>
+
+<div class="mm-catalog-page">
+    <div class="mm-catalog-header">
+        <h1 class="mm-title">Catálogo</h1>
+        <p class="mm-subtitle">Escolhe uma categoria, depois uma subcategoria.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(pageError))
+    {
+        <div class="alert alert-danger">@pageError</div>
+    }
+
+    <section class="mm-section mm-card">
+        <div class="mm-card-header">
+            <div class="mm-card-title">Categorias</div>
+        </div>
+
+        <div class="mm-card-body">
+            <CategoriesCarousel SelectedCategoriaId="rootCategoriaId"
+                                OnCategoriaSelecionada="OnRootCategoriaSelecionada" />
+        </div>
+    </section>
+
+    @if (rootCategoriaId is not null)
+    {
+        <section class="mm-section mm-card">
+            <div class="mm-card-header">
+                <div class="mm-card-title">
+                    @if (!mostrarProdutos)
+                    {
+                        <span>Subcategorias de <span class="mm-highlight">@breadcrumbAtual</span></span>
+                    }
+                    else
+                    {
+                        <span>Produtos de <span class="mm-highlight">@breadcrumbAtual</span></span>
+                    }
+                </div>
+
+                <div class="mm-card-actions">
+                    @if (podeVoltar)
+                    {
+                        <button type="button" class="mm-btn mm-btn-ghost" @onclick="VoltarUmNivel">
+                            <i class="bi bi-arrow-left"></i>
+                            Voltar
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="mm-card-body">
+                @if (!mostrarProdutos)
+                {
+                    <SubCategoriesCarousel @key="parentAtualId"
+                                           CategoriaId="@parentAtualId"
+                                           SelectedSubCategoriaId="categoriaSelecionadaId"
+                                           OnSubCategoriaSelecionada="OnNivelCategoriaSelecionada" />
+                }
+                else
+                {
+                    <ProductsCarousel @key="categoriaFolhaId"
+                                      CategoriaId="@categoriaFolhaId!.Value" />
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    private List<CategoriaDTO> todasCategorias = new();
+    private string? pageError;
+
+    private int? rootCategoriaId;
+
+    private int parentAtualId;
+
+    private int? categoriaSelecionadaId;
+
+    private int? categoriaFolhaId;
+
+    private bool mostrarProdutos;
+    private string? breadcrumbAtual;
+
+    private readonly Stack<(int id, string nome)> stack = new();
+    private bool podeVoltar => stack.Count > 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            todasCategorias = await ApiServices.GetCategorias() ?? new List<CategoriaDTO>();
+        }
+        catch (Exception ex)
+        {
+            pageError = $"Erro ao carregar categorias: {ex.Message}";
+            todasCategorias = new();
+        }
+    }
+
+    private bool TemFilhosLocal(int categoriaId)
+        => todasCategorias.Any(c => c.CategoriaPaiId == categoriaId);
+
+    private async Task OnRootCategoriaSelecionada((int id, string nome) args)
+    {
+        try
+        {
+            pageError = null;
+
+            rootCategoriaId = args.id;
+            parentAtualId = args.id;
+
+            stack.Clear();
+            stack.Push((args.id, args.nome));
+
+            breadcrumbAtual = args.nome;
+            categoriaSelecionadaId = null;
+            categoriaFolhaId = null;
+            mostrarProdutos = false;
+
+            await InvokeAsync(StateHasChanged);
+
+            if (!TemFilhosLocal(args.id))
+            {
+                categoriaFolhaId = args.id;
+                mostrarProdutos = true;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            pageError = $"Erro ao selecionar categoria: {ex.Message}";
+        }
+    }
+
+    private async Task OnNivelCategoriaSelecionada((int id, string nome) args)
+    {
+        try
+        {
+            pageError = null;
+
+            stack.Push((args.id, args.nome));
+            breadcrumbAtual = args.nome;
+
+            categoriaSelecionadaId = args.id;
+            categoriaFolhaId = null;
+            mostrarProdutos = false;
+
+            await InvokeAsync(StateHasChanged);
+
+            if (TemFilhosLocal(args.id))
+            {
+                parentAtualId = args.id;
+
+                categoriaSelecionadaId = null;
+                mostrarProdutos = false;
+            }
+            else
+            {
+                categoriaFolhaId = args.id;
+                mostrarProdutos = true;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            pageError = $"Erro ao selecionar subcategoria: {ex.Message}";
+        }
+    }
+
+    private async Task VoltarUmNivel()
+    {
+        try
+        {
+            if (stack.Count <= 1) return;
+
+            stack.Pop();
+            var (id, nome) = stack.Peek();
+
+            breadcrumbAtual = nome;
+            parentAtualId = id;
+            categoriaSelecionadaId = null;
+
+            if (!TemFilhosLocal(id))
+            {
+                categoriaFolhaId = id;
+                mostrarProdutos = true;
+            }
+            else
+            {
+                categoriaFolhaId = null;
+                mostrarProdutos = false;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            pageError = $"Erro ao voltar: {ex.Message}";
+        }
+    }
+}

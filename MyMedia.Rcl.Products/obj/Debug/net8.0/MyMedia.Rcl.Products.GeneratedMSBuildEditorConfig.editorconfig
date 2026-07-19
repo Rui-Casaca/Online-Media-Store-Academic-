@@ -1,0 +1,43 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows,browser
+build_property.RootNamespace = MyMedia.Rcl.Products
+build_property.RootNamespace = MyMedia.Rcl.Products
+build_property.ProjectDir = C:\Users\rm-casaca\OneDrive - ISEC\Projects\PWEB2526\MyMedia.Rcl.Products\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\rm-casaca\OneDrive - ISEC\Projects\PWEB2526\MyMedia.Rcl.Products
+build_property._RazorSourceGeneratorDebug = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/Pages/Index.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xJbmRleC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/Products/CategoriesCarousel.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQcm9kdWN0c1xDYXRlZ29yaWVzQ2Fyb3VzZWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/Products/ProductsCarousel.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQcm9kdWN0c1xQcm9kdWN0c0Nhcm91c2VsLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/Products/SubCategoriesCarousel.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQcm9kdWN0c1xTdWJDYXRlZ29yaWVzQ2Fyb3VzZWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rm-casaca/OneDrive - ISEC/Projects/PWEB2526/MyMedia.Rcl.Products/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 

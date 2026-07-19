@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "GSuUNWrxIXwUw9XPSBoRVRKKmgKlesRb7VFnrLMBBtc=",
+  "Source": "MyMedia.Rcl.ApiClient",
+  "BasePath": "_content/MyMedia.Rcl.ApiClient",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

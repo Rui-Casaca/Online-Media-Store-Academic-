@@ -1,0 +1,140 @@
+@page "/registar-fornecedor"
+
+
+@inject NavigationManager Nav
+@inject IApiService ApiServices
+
+<PageTitle>Registo de Fornecedor</PageTitle>
+
+<div class="mm-auth">
+    <div class="mm-auth-card mm-auth-card-wide">
+        <div class="mm-auth-header">
+            <h1>Criar conta de fornecedor</h1>
+            <p>Regista a tua empresa. A conta fica pendente até validação do administrador.</p>
+        </div>
+
+        <div class="mm-auth-body">
+            @if (!string.IsNullOrWhiteSpace(mensagemErro))
+            {
+                <div class="alert alert-danger">@mensagemErro</div>
+            }
+
+            <EditForm Model="@Fornecedor" OnValidSubmit="@RegistarFornecedorAsync" FormName="register-fornecedor">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mm-grid-2">
+                    <div>
+                        <label class="form-label">Nome empresarial</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.NomeEmpresa" />
+                        <ValidationMessage For="@(() => Fornecedor.NomeEmpresa)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Representante</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Representante" />
+                        <ValidationMessage For="@(() => Fornecedor.Representante)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Email</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Email" autocomplete="email" />
+                        <ValidationMessage For="@(() => Fornecedor.Email)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Telemóvel</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Telemovel" autocomplete="tel" />
+                        <ValidationMessage For="@(() => Fornecedor.Telemovel)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Password</label>
+                        <InputText type="password" class="form-control" @bind-Value="Fornecedor.Password" autocomplete="new-password" />
+                        <ValidationMessage For="@(() => Fornecedor.Password)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Confirmar Password</label>
+                        <InputText type="password" class="form-control" @bind-Value="Fornecedor.ConfirmPassword" autocomplete="new-password" />
+                        <ValidationMessage For="@(() => Fornecedor.ConfirmPassword)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">NIF</label>
+                        <InputNumber class="form-control" @bind-Value="Fornecedor.NIF" />
+                        <ValidationMessage For="@(() => Fornecedor.NIF)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Rua / Morada</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Rua" />
+                        <ValidationMessage For="@(() => Fornecedor.Rua)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Localidade</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Localidade1" />
+                        <ValidationMessage For="@(() => Fornecedor.Localidade1)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Localidade 2 (opcional)</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Localidade2" />
+                        <ValidationMessage For="@(() => Fornecedor.Localidade2)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Cidade</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Cidade" />
+                        <ValidationMessage For="@(() => Fornecedor.Cidade)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">País</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.Pais" />
+                        <ValidationMessage For="@(() => Fornecedor.Pais)" class="text-danger" />
+                    </div>
+
+                    <div>
+                        <label class="form-label">Código Postal</label>
+                        <InputText class="form-control" @bind-Value="Fornecedor.CodigoPostal" />
+                        <ValidationMessage For="@(() => Fornecedor.CodigoPostal)" class="text-danger" />
+                    </div>
+                </div>
+
+                <div class="mm-auth-actions">
+                    <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                        @(isBusy ? "A criar..." : "Criar conta")
+                    </button>
+                    <a class="btn btn-outline-primary" href="/login-fornecedor">Já tenho conta</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterFornecedorModel Fornecedor { get; set; } = new();
+    private string? mensagemErro;
+    private bool isBusy;
+
+    private async Task RegistarFornecedorAsync()
+    {
+        isBusy = true;
+        mensagemErro = null;
+
+        var resultado = await ApiServices.RegistarFornecedor(Fornecedor);
+
+        if (resultado.Success && resultado.Data == true)
+        {
+            Nav.NavigateTo("/login-fornecedor", true);
+        }
+        else
+        {
+            mensagemErro = resultado.ErrorMessage ?? "Erro no registo. Verifica os dados e tenta novamente.";
+        }
+
+        isBusy = false;
+    }
+}

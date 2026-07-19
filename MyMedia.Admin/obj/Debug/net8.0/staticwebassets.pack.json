@@ -1,0 +1,53 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\img\\Fundo\\MyMEDIA_Background.png",
+      "PackagePath": "staticwebassets\\img\\Fundo\\MyMEDIA_Background.png"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\img\\Logo\\MyMEDIA_Logo.png",
+      "PackagePath": "staticwebassets\\img\\Logo\\MyMEDIA_Logo.png"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\img\\Logo\\MyMEDIA_Logo2.png",
+      "PackagePath": "staticwebassets\\img\\Logo\\MyMEDIA_Logo2.png"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\img\\Logo\\MyMEDIA_Logo3.png",
+      "PackagePath": "staticwebassets\\img\\Logo\\MyMEDIA_Logo3.png"
+    },
+    {
+      "Id": "C:\\Users\\rm-casaca\\OneDrive - ISEC\\Projects\\PWEB2526\\MyMedia.Admin\\wwwroot\\img\\MyMEDIA_favicon.png",
+      "PackagePath": "staticwebassets\\img\\MyMEDIA_favicon.png"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.MyMEDIA.Admin.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.MyMEDIA.Admin.props",
+      "PackagePath": "build\\MyMEDIA.Admin.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.MyMEDIA.Admin.props",
+      "PackagePath": "buildMultiTargeting\\MyMEDIA.Admin.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.MyMEDIA.Admin.props",
+      "PackagePath": "buildTransitive\\MyMEDIA.Admin.props"
+    }
+  ],
+  "ElementsToRemove": []
+}
